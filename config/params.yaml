@@ -1,0 +1,123 @@
+trace_urls:
+  value:
+    code: https://github.com/Azure/AzurePublicDataset/releases/download/dataset-llm-2024/AzureLLMInferenceTrace_code_1week.csv
+    conv: https://github.com/Azure/AzurePublicDataset/releases/download/dataset-llm-2024/AzureLLMInferenceTrace_conv_1week.csv
+  source: Azure LLM inference trace 2024, AzurePublicDataset, AzureLLMInferenceDataset2024.md; Stojkovic et al., DynamoLLM, HPCA 2025; CC-BY license
+
+classes:
+  value:
+    - name: code
+      trace: code
+      ttft_slo_s: 0.125
+      tpot_slo_s: 0.2
+    - name: chat
+      trace: conv
+      ttft_slo_s: 0.25
+      tpot_slo_s: 0.1
+  source: Zhong et al., DistServe, OSDI 2024, Table 1 (Code Completion row; Chatbot row for OPT-13B, the smallest model in the table)
+
+attainment_target:
+  value: 0.9
+  source: Zhong et al., DistServe, OSDI 2024, Sec. 1 and Sec. 6.1 (goodput at 90% SLO attainment)
+
+slo_scales:
+  value: [0.5, 1.0, 2.0, 4.0]
+  source: Design sweep following the SLO Scale method of Zhong et al., DistServe, OSDI 2024, Sec. 6.2 and Fig. 8; DistServe states its SLOs were set empirically
+
+loads:
+  value: [0.5, 1.0, 2.0]
+  source: Design sweep of offered load relative to the measured edge capacity (Sec. capacity in twinoff/twin.py); doubling grid around full load
+
+main_load:
+  value: 1.0
+  source: Design choice, offered load equal to measured edge capacity
+
+main_slo_scale:
+  value: 1.0
+  source: Zhong et al., DistServe, OSDI 2024, Table 1 values without scaling
+
+calibration_days:
+  value: 1
+  source: Design choice, first day of the overlap of the two traces is history; remaining days are evaluation
+
+gpu_price_usd_per_hour:
+  value: 3.03
+  source: Thunder Compute, NVIDIA RTX PRO 6000 Blackwell pricing, median on-demand price across 9 providers, reviewed 20 Nov 2026; only scales reported cost, the optimal policy is invariant to it
+
+edge_model:
+  value: Qwen/Qwen2.5-1.5B-Instruct
+  source: Qwen2.5-1.5B-Instruct model card, 32,768-token context and 8,192-token generation cover the trace maximum of 12,691 tokens (data/trace_stats.json); fits an 8 GB laptop GPU in 16-bit weights
+
+cloud_model:
+  value: Qwen/Qwen2.5-1.5B-Instruct
+  source: Same model as the edge so that both sites return answers of equal quality and the decision depends only on latency and cost
+
+vllm_version:
+  value: 0.34.0
+  source: vLLM release used for all measurements; its defaults below are read from vllm/engine/arg_utils.py of this release
+
+max_num_seqs_default:
+  value:
+    below_70_gib: 256
+    from_70_gib: 1024
+  source: vLLM 0.34.0, vllm/engine/arg_utils.py, default max_num_seqs of the OpenAI API server by GPU memory (1024 for 70 GiB or more and not A100, 256 otherwise); passed explicitly so each profile records the value it ran with
+
+prefill_quantiles:
+  value: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  source: Design choice, prompt lengths for profiling at the deciles of the trace prompt length; interpolation error is checked by scripts/validate_simulator.py
+
+measure_repetitions:
+  value: 10
+  source: Design choice, repetitions per profiling point; the spread is kept as the empirical noise distribution used by the simulator
+
+rtt:
+  value:
+    host: ec2.eu-central-1.amazonaws.com
+    port: 443
+    interval_s: 1.0
+    duration_s: 86400
+    timeout_s: 5.0
+  source: AWS Frankfurt region is the AWS region nearest to Kitzingen and AWS offers RTX PRO 6000 instances (g7e, Thunder Compute pricing page); one day of samples covers every time of day of the trace
+
+validation_duration_s:
+  value: 3600
+  source: Design choice, one hour of the evaluation trace replayed on the real edge server to check the simulator
+
+adwin:
+  value:
+    delta: 0.002
+    clock: 32
+    max_buckets: 5
+    min_window_length: 5
+    grace_period: 10
+  source: River 0.27.0 ADWIN defaults (Montiel et al., River, JMLR 22(110), 2021), implementation of ADWIN2 (Bifet and Gavalda, SDM 2007); delta is split over the monitored streams by the Bonferroni rule
+
+seeds:
+  value: 10
+  source: Same number of seeds as the TCC study of the authors; spread reported with bootstrap intervals
+
+bootstrap_resamples:
+  value: 10000
+  source: Efron and Tibshirani, An Introduction to the Bootstrap, 1993; percentile intervals
+
+confidence:
+  value: 0.95
+  source: Conventional confidence level
+
+report_bin_s:
+  value: 3600
+  source: Design choice, attainment and cost are reported per hour
+
+fixed_point:
+  value:
+    tol: 1.0e-6
+    max_iter: 200
+  source: Numerical tolerance of the twin fixed point, not a model parameter
+
+lp_tol:
+  value: 1.0e-9
+  source: Numerical tolerance between the two linear programs, not a model parameter
+
+rescue_budget_fractions:
+  value: [0.25, 0.5, 1.0]
+  source: Design sweep; at each alarm the rescue budget is this fraction of the expected cloud cost of rescuing every running request that can still meet its SLO, so the sweep is free of a dollar amount
