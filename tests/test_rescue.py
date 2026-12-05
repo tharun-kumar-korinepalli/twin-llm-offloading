@@ -70,3 +70,23 @@ def test_rescue_all_respects_budget(system):
     assert len(full) == 6
     assert info_half["spent"] <= info_half["budget"] + 1e-12
     assert len(half) < len(full)
+
+
+def test_true_length_probability_is_indicator():
+    from twinoff.rescue import TrueLength
+    tl = TrueLength([5, 50])
+    got = prob_linear(tl, np.array([0, 0]), np.array([3, 3]), np.array([1.0, 1.0]), np.array([10.0, 10.0]))
+    assert list(got) == [1.0, 0.0]
+    assert list(tl.residual_mean(None, None)) == [5.0, 50.0]
+
+
+def test_ablations_run_and_nofree_never_values_more(system):
+    s = snap(system, [10] * 4, [0.1] * 4, 4)
+    s.rest = np.array([300, 300, 5, 5])
+    lm = LengthModel(estimate(1.0).g_samples)
+    from twinoff.rescue import TrueLength
+    full, _ = select(system, estimate(10.0), lm, s, "twin", 1.0)
+    nofree, _ = select(system, estimate(10.0), lm, s, "twin_nofree", 1.0)
+    true, _ = select(system, estimate(10.0), TrueLength(s.rest), s, "twin_truelen", 1.0)
+    assert len(nofree) <= len(full)
+    assert set(true) <= {0, 1}

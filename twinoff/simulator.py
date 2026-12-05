@@ -77,6 +77,7 @@ class Snapshot:
     tokens: np.ndarray
     elapsed: np.ndarray
     ttft: np.ndarray
+    rest: np.ndarray = None
 
 
 class Simulator:
@@ -190,7 +191,8 @@ class Simulator:
                               dtype=np.int64)
             return Snapshot(now=time, m=st["m"], kv=kv_now(), idx=idx, c=w.c[idx], p=w.p[idx], tokens=tokens,
                             elapsed=np.array([time - first_time[i] for i in ids]),
-                            ttft=np.array([ttft_of[i] for i in ids]))
+                            ttft=np.array([ttft_of[i] for i in ids]),
+                            rest=np.array([g_arr[i] for i in ids], dtype=np.int64) - tokens)
 
         def rescue(time):
             if getattr(controller, "rescue_pending", False):

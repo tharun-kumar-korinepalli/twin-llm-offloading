@@ -138,7 +138,8 @@ class Twin:
         candidates = []
         for subset in itertools.product([False, True], repeat=s.n_classes):
             rule = self.rule(top, subset)
-            candidates.append(Candidate(rule, top, 0, True, "rule"))
+            levels = self.kv_levels(est, tab, top, rule)
+            candidates.append(Candidate(rule[:levels], levels, 0, True, "rule"))
             candidates.extend(self.fixed_point(est, tab, top, rule))
         for cand in unique(candidates):
                 att, cost = self.evaluate(est, cand.admit, cand.levels, tab)
@@ -159,6 +160,13 @@ class Twin:
         if key[0] > ref[0] + self.lp_tol:
             return True
         return abs(key[0] - ref[0]) <= self.lp_tol and key[1] < ref[1]
+
+    def kv_levels(self, est, tab, top, admit):
+        lam_type = est.lam[np.repeat(np.arange(self.s.n_classes), 2)]
+        flow = tab["q"][:top] * lam_type[None, :] * admit
+        wsum = flow.sum()
+        tbar = float((flow * tab["tok"][:top]).sum() / wsum) if wsum > 0 else float(self.s.p_max + 1)
+        return int(min(top, self.s.edge_kv // tbar))
 
     def rule(self, levels, subset):
         J = 2 * self.s.n_classes

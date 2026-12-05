@@ -54,3 +54,14 @@ def test_methods_share_workload(ctx):
     w1 = ctx.workload(setting, 1)
     w2 = ctx.workload(Setting(load=0.5, slo_scale=2.0, slowdown=True), 1)
     assert np.array_equal(w1.t, w2.t) and np.array_equal(w1.p, w2.p)
+
+
+def test_ablation_methods_run(ctx):
+    from twinoff.experiment import ablation_methods, is_dependent
+    setting = Setting(load=0.5, slo_scale=1.0, slowdown=True)
+    prior, _ = run_once(ctx, setting, "adwin", 0)
+    for method in ablation_methods(0.5):
+        result, _ = run_once(ctx, setting, method, 0, prior if is_dependent(method) else None)
+        assert result["method"] == method
+        assert "rescues" in result["controller"]
+    assert is_dependent("oracle_rescue_twin@0.5") and not is_dependent("adwin_rescue_twin_nofree@0.5")

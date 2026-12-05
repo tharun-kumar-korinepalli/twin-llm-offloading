@@ -7,3 +7,12 @@ results/runs/
 results/validation/server.log
 profiles/*/server.log
 *.part
+*.egg-info/
+*.log
+*_log.txt
+nohup.out
+*.zip
+profiles/*/
+profiles/rtt.csv
+figures/*/
+results/*/

@@ -1,6 +1,7 @@
 import numpy as np
 
 MODES = ("twin", "all", "risk")
+ABLATIONS = ("twin_nofree", "twin_truelen", "random", "lifo")
 
 
 class LengthModel:
@@ -35,7 +36,17 @@ class LengthModel:
         return out
 
 
+class TrueLength:
+    def __init__(self, rest):
+        self.rest = np.asarray(rest, dtype=float)
+
+    def residual_mean(self, c, k):
+        return self.rest.copy()
+
+
 def prob_linear(lengths, c, k, a, b):
+    if isinstance(lengths, TrueLength):
+        return (a * lengths.rest <= b).astype(float)
     out = np.zeros(len(k))
     pos, neg, zero = a > 0, a < 0, a == 0
     if pos.any():
@@ -86,13 +97,14 @@ def select(system, estimate, lengths, snapshot, mode, budget_fraction):
     cand = sc.candidate.copy()
     budget = budget_fraction * float(sc.cost[cand].sum())
     chosen, spent = [], 0.0
-    if mode == "twin":
+    if mode in ("twin", "twin_nofree", "twin_truelen"):
+        free = mode != "twin_nofree"
         level = snapshot.m
         stay = cand.copy()
         while True:
             now_p = sc.p_stay(level)
             less_p = sc.p_stay(level - 1)
-            gain_other = np.where(stay, less_p - now_p, 0.0)
+            gain_other = np.where(stay, less_p - now_p, 0.0) if free else np.zeros(len(now_p))
             value = sc.p_rescue - now_p + (gain_other.sum() - gain_other)
             ok = stay & (value > 0) & (sc.cost <= budget - spent + 1e-15)
             if not ok.any():
@@ -106,6 +118,13 @@ def select(system, estimate, lengths, snapshot, mode, budget_fraction):
     else:
         if mode == "all":
             order = np.argsort(sc.p_stay(snapshot.m), kind="stable")
+            eligible = cand
+        elif mode == "random":
+            order = np.random.default_rng(np.random.SeedSequence([int(snapshot.now * 1000), len(cand)])).permutation(
+                len(cand))
+            eligible = cand
+        elif mode == "lifo":
+            order = np.argsort(snapshot.elapsed, kind="stable")
             eligible = cand
         elif mode == "risk":
             slack = sc.S - sc.expected_tpot_stay(snapshot.m)

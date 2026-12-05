@@ -18,11 +18,26 @@ KV_PATTERN = re.compile(r"KV cache size: ([\d,]+) tokens")
 TOKEN_LOW, TOKEN_HIGH = 100, 10000
 
 
+MIG_PATTERN = re.compile(r"MIG\s+(\d+)g\.(\d+)gb\s+Device\s+\d+:\s+\(UUID:\s+(MIG-[^)\s]+)\)")
+
+
+def mig_uuid():
+    dev = os.environ.get("CUDA_VISIBLE_DEVICES", "").strip()
+    return dev if dev.startswith("MIG-") else None
+
+
 def gpu_info():
     out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
                          capture_output=True, text=True, check=True).stdout.strip().splitlines()[0]
     name, memory = (x.strip() for x in out.split(","))
-    return name, int(float(memory))
+    uuid = mig_uuid()
+    if uuid is None:
+        return name, int(float(memory))
+    listing = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True, check=True).stdout
+    for slices, gb, found in MIG_PATTERN.findall(listing):
+        if found == uuid:
+            return f"{name} MIG {slices}g.{gb}gb", int(gb) * 1024
+    raise RuntimeError(f"MIG device {uuid} not found in nvidia-smi -L")
 
 
 def default_max_num_seqs(name, memory_mib, rule):

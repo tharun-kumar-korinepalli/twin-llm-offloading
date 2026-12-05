@@ -111,6 +111,22 @@ with `--server-arg=--gpu-memory-utilization=0.8`, for example when the laptop GP
    python scripts/validate_simulator.py
    ```
 
+## Several edge GPUs
+
+Set `TWINOFF_EDGE` to a short name for each edge laptop. The edge profile then goes to `profiles/edge_<name>/`,
+the results to `results/<name>/`, the figures to `figures/<name>/` and the report to `results/<name>/RESULTS.md`.
+The cloud profile in `profiles/cloud/` and `profiles/rtt.csv` are shared by all edges.
+
+```
+TWINOFF_EDGE=tharun python scripts/measure_llm.py --role edge --background
+TWINOFF_EDGE=tharun python scripts/run_experiments.py all
+TWINOFF_EDGE=tharun python scripts/analyze.py
+TWINOFF_EDGE=tharun python scripts/figures.py
+python scripts/compare_edges.py --edge "RTX 5000 Ada=tharun" --edge "GPU 2=shilpa" --edge "GPU 3=teja"
+```
+
+`compare_edges.py` writes `results/edges/edges.json` and `results/edges/edges_table.tex`, the table of the paper.
+
 ## Experiments
 
 ```
@@ -120,11 +136,15 @@ python scripts/analyze.py
 python scripts/figures.py
 ```
 
-`all` runs four stages: the main setting with and without the edge slowdown, the load sweep, the SLO scale sweep,
-and the rescue stage (every load with and without the slowdown, with the rescue methods and budgets). Each uses ten
-seeds. Finished runs are cached, so a stopped run continues. On one CPU core a five-day run takes about two minutes
-for the rules and about seven minutes for a twin, roughly 90 core-hours in total. Stages can be run one at a time,
+`all` runs five stages: the main setting with and without the edge slowdown, the load sweep, the SLO scale sweep,
+the rescue stage (every load with and without the slowdown, with the rescue methods and budgets) and the ablation
+stage (load 1, budget 0.5: random order, newest first, no freed-capacity term, true remaining lengths, and rescue on
+the oracle twin). Each uses ten seeds. The slowdown start is drawn per seed, so each seed gives one change at a
+different time. Finished runs are cached, so a stopped run continues. Runs made before the slowdown start was drawn
+per seed must be deleted. On one CPU core a five-day run takes about two minutes for the rules and about seven
+minutes for a twin, roughly 100 core-hours in total. Stages can be run one at a time,
 for example `python scripts/run_experiments.py rescue`.
 
-`analyze.py` writes `results/summary/summary.json` and `RESULTS.md`, including the deficit split by cohort.
+`analyze.py` writes `results/summary/summary.json` and `RESULTS.md`, including the deficit split by cohort, the rescue
+bound, the detection delay and paired tests of the twin rescue against every other rescue rule.
 `figures.py` writes the trace, timeline, trade-off, sweep, twin accuracy and deficit figures to `figures/`.

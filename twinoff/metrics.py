@@ -54,6 +54,7 @@ def window(rec, w, t0, t1):
     lo, hi = np.searchsorted(w.t, [t0, t1])
     return {"w_t": np.asarray(w.t[lo:hi]), "w_c": np.asarray(w.c[lo:hi]), "w_meet": rec.meet[lo:hi],
             "w_done": rec.t_done[lo:hi], "w_place": rec.place[lo:hi], "w_migrated": rec.migrated[lo:hi],
+            "w_t_migrate": rec.t_migrate[lo:hi],
             "w_index": np.arange(lo, hi)}
 
 

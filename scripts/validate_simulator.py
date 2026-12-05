@@ -63,7 +63,7 @@ def main():
     edge = np.flatnonzero((rec.place == EDGE) & ~rec.migrated)
     meta = ctx.edge.meta
     with Server(meta["model"], args.port, meta["max_model_len"], meta["max_num_seqs"],
-                RESULTS / "validation" / "server.log", args.server_arg) as srv:
+                RESULTS / "validation" / "server.log", p["vllm_server_args"] + args.server_arg) as srv:
         timings = asyncio.run(replay(srv, w.t[edge], w.p[edge], w.g[edge], float(w.t[edge[0]])))
     real_ttft = np.array([x.ttft for x in timings])
     real_tpot = np.array([x.tpot for x in timings])

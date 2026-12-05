@@ -4,8 +4,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from twinoff.config import RESULTS, ROOT, load_params
+from twinoff.config import REPORT, RESULTS, load_params
 from twinoff.experiment import METHODS, Setting, run_key
+from twinoff.simulator import EDGE
 from twinoff.stats import bootstrap_ci, holm, paired_test
 
 COMPARE = ("static", "periodic", "greedy", "oracle")
@@ -49,20 +50,29 @@ def describe(frame, params):
     return table
 
 
+def pairs(methods):
+    out = [("adwin", other) for other in COMPARE]
+    for m in methods:
+        if m.startswith("adwin_rescue_twin@"):
+            frac = m.split("@")[1]
+            out += [(m, f"adwin_rescue_{rule}@{frac}") for rule in ("all", "risk", "random", "lifo")]
+    return out
+
+
 def comparisons(frame):
     out = []
     for (load, scale, slow), grp in frame.groupby(["load", "slo_scale", "slowdown"]):
-        base = grp[grp.method == "adwin"].set_index("seed")
         tests = []
-        for other in COMPARE:
+        for ours, other in pairs(set(grp.method)):
+            base = grp[grp.method == ours].set_index("seed")
             ref = grp[grp.method == other].set_index("seed")
             seeds = base.index.intersection(ref.index)
             if len(seeds) < 2:
                 continue
             for col in ("goodput", "cost_per_1k"):
                 t = paired_test(base.loc[seeds, col], ref.loc[seeds, col])
-                tests.append({"load": load, "slo_scale": scale, "slowdown": bool(slow), "versus": other,
-                              "metric": col, **t})
+                tests.append({"load": load, "slo_scale": scale, "slowdown": bool(slow), "method": ours,
+                              "versus": other, "metric": col, **t})
         for t, adj in zip(tests, holm([t["p"] for t in tests]) if tests else []):
             t["p_holm"] = adj
         out.extend(tests)
@@ -100,8 +110,10 @@ def detection(frame):
         t0 = run["schedule"][0][0]
         det = run["controller"]["detections"]
         first = [t for key in ("kpre", "kdec") for t in det.get(key, []) if t >= t0]
+        any_alarm = run.get("first_alarm_after_change")
         out.append({"load": run["setting"]["load"], "seed": run["seed"],
-                    "delay_s": (min(first) - t0) if first else None})
+                    "delay_s": (min(first) - t0) if first else None,
+                    "any_stream_delay_s": (any_alarm - t0) if any_alarm is not None else None})
     return out
 
 
@@ -133,6 +145,9 @@ def decomposition(frame, run_dir, bin_s):
         for name, mask in cohorts.items():
             item[name] = float(excess[mask].sum())
             item[name + "_requests"] = int(mask.sum())
+        on_edge = (a["w_place"] == EDGE) | (a["w_migrated"] & (a["w_t_migrate"] >= t_d))
+        bound = (t < t_d) & (a["w_done"] > t_d) & on_edge
+        item["rescue_bound"] = float(excess[bound].sum())
         out.append(item)
     return out
 
@@ -144,7 +159,7 @@ def decomposition_table(rows, params):
         return table
     for (load, scale, method), grp in frame.groupby(["load", "slo_scale", "method"]):
         entry = {"load": load, "slo_scale": scale, "method": method, "seeds": len(grp)}
-        for col in COHORTS + ("detection_delay_s",):
+        for col in COHORTS + ("detection_delay_s", "rescue_bound"):
             mean, lo, hi = bootstrap_ci(grp[col], params["bootstrap_resamples"], params["confidence"])
             entry[col] = {"mean": mean, "lo": lo, "hi": hi}
         total = sum(entry[c]["mean"] for c in COHORTS)
@@ -158,11 +173,11 @@ def fmt(cell, digits=3):
 
 
 def markdown(table, tests, acc, det, validation, decomp=()):
-    lines = ["# Results", "", "Mean over seeds with 95% bootstrap intervals. Goodput is the share of requests that",
-             "meet their SLO, counting each class up to the 90% target.", ""]
+    lines = ["# Results", "", "Mean over seeds with 95% bootstrap intervals. Capped att. is the share of requests that",
+             "meet their SLO, counting each class up to the 90% target (the paper's capped attainment).", ""]
     for key, grp in pd.DataFrame(table).groupby(["load", "slo_scale", "slowdown"]):
         lines += [f"## Load {key[0]:g}, SLO scale {key[1]:g}, edge slowdown {'yes' if key[2] else 'no'}", "",
-                  "| Method | Goodput | Code att. | Chat att. | Code hours < target | Chat hours < target "
+                  "| Method | Capped att. | Code att. | Chat att. | Code hours < target | Chat hours < target "
                   "| USD per 1k req. | Edge share | Migrated | Preempted | Updates |",
                   "|---|---|---|---|---|---|---|---|---|---|---|"]
         for method in method_order(set(grp.method)):
@@ -173,11 +188,12 @@ def markdown(table, tests, acc, det, validation, decomp=()):
                          f"{r.updates['mean']:.1f} |")
         lines.append("")
     if tests:
-        lines += ["## Paired tests, ADWIN twin against each method (Wilcoxon signed-rank, Holm)", "",
-                  "| Load | SLO scale | Slowdown | Versus | Metric | Median diff. | p | p (Holm) |",
-                  "|---|---|---|---|---|---|---|---|"]
+        lines += ["## Paired tests (Wilcoxon signed-rank, Holm within each setting)", "",
+                  "| Load | SLO scale | Slowdown | Method | Versus | Metric | Median diff. | p | p (Holm) |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         for t in tests:
-            lines.append(f"| {t['load']:g} | {t['slo_scale']:g} | {'yes' if t['slowdown'] else 'no'} | {t['versus']} "
+            lines.append(f"| {t['load']:g} | {t['slo_scale']:g} | {'yes' if t['slowdown'] else 'no'} | {t['method']} "
+                         f"| {t['versus']} "
                          f"| {t['metric']} | {t['median_diff']:.4g} | {t['p']:.3g} | {t['p_holm']:.3g} |")
         lines.append("")
     if acc:
@@ -188,19 +204,23 @@ def markdown(table, tests, acc, det, validation, decomp=()):
                          f"{a['attainment_mae'][1]:.4f} | {a['cost_relative_error']:.4f} |")
         lines.append("")
     delays = [d["delay_s"] for d in det if d["delay_s"] is not None]
+    any_delays = [d["any_stream_delay_s"] for d in det if d["any_stream_delay_s"] is not None]
     if det:
         lines += ["## Detection of the edge slowdown", "",
-                  f"Detected in {len(delays)} of {len(det)} runs; median delay "
-                  f"{np.median(delays):.1f} s." if delays else "Not detected.", ""]
+                  f"Slowdown streams (kpre, kdec): detected in {len(delays)} of {len(det)} runs, median delay "
+                  f"{np.median(delays):.1f} s." if delays else "Slowdown streams: not detected.",
+                  f"First alarm on any stream (t_d, the first rebuild): {len(any_delays)} of {len(det)} runs, "
+                  f"median delay {np.median(any_delays):.1f} s." if any_delays else "No alarm after the change.", ""]
     if decomp:
         lines += ["## Post-change SLO deficit by cohort", "",
                   "Extra SLO misses caused by the edge slowdown, against the same method, seed and workload without it.",
-                  "", "| Load | Method | In flight | Detection delay | Recovery (first hour) | Delay (s) |",
-                  "|---|---|---|---|---|---|"]
+                  "Rescue bound: extra misses of edge requests that still run at t_d, the most any rescue can recover.",
+                  "", "| Load | Method | In flight | Detection delay | Recovery (first hour) | Delay (s) | Rescue bound |",
+                  "|---|---|---|---|---|---|---|"]
         for d in decomp:
             lines.append(f"| {d['load']:g} | {d['method']} | {fmt(d['in_flight'], 1)} | "
                          f"{fmt(d['detection_delay'], 1)} | {fmt(d['recovery'], 1)} | "
-                         f"{fmt(d['detection_delay_s'], 1)} |")
+                         f"{fmt(d['detection_delay_s'], 1)} | {fmt(d['rescue_bound'], 1)} |")
         lines.append("")
     if validation:
         lines += ["## Simulator validation against the real edge server", "", "```", json.dumps(validation, indent=2),
@@ -227,8 +247,9 @@ def main():
                                                   "detection": det, "validation": validation,
                                                   "decomposition": decomp, "decomposition_runs": decomp_rows},
                                                  indent=2, default=float))
-    (ROOT / "RESULTS.md").write_text(markdown(table, tests, acc, det, validation, decomp))
-    print((ROOT / "RESULTS.md").read_text())
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(markdown(table, tests, acc, det, validation, decomp))
+    print(REPORT.read_text())
 
 
 if __name__ == "__main__":

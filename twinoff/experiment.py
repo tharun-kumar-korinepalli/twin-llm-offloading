@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 
 from . import controller as ctl
-from .config import DATA, PROFILES, load_params, service_classes
+from .config import DATA, EDGE_DIR, PROFILES, load_params, service_classes
 from .metrics import summarize, twin_accuracy, window
-from .rescue import MODES
+from .rescue import ABLATIONS, MODES
 from .profile import LatencyProfile, RttSampler
 from .simulator import Draws, Simulator, Workload
 from .system import System
@@ -23,9 +23,17 @@ def rescue_methods(fractions):
     return tuple(f"adwin_rescue_{mode}@{f:g}" for mode in MODES for f in fractions)
 
 
+def ablation_methods(fraction):
+    return tuple(f"adwin_rescue_{mode}@{fraction:g}" for mode in ABLATIONS) + (f"oracle_rescue_twin@{fraction:g}",)
+
+
 def parse_rescue(method):
     head, frac = method.split("@")
-    return head[len("adwin_rescue_"):], float(frac)
+    return head.split("_rescue_", 1)[1], float(frac)
+
+
+def is_dependent(method):
+    return method in DEPENDENT or method.startswith("oracle_rescue_")
 
 
 @dataclass(frozen=True)
@@ -45,7 +53,7 @@ class Context:
         prof = Path(profiles_dir or PROFILES)
         self.p_max = int(np.max(self.trace.p))
         self.tokens_max = int(np.max(np.asarray(self.trace.p, dtype=np.int64) + np.asarray(self.trace.g)))
-        self.edge = LatencyProfile(prof / "edge", self.p_max)
+        self.edge = LatencyProfile(prof / EDGE_DIR, self.p_max)
         self.cloud = LatencyProfile(prof / "cloud", self.tokens_max)
         self.rtt = RttSampler(prof / "rtt.csv", self.params["rtt"]["interval_s"])
         self.eval_start = float(self.params["calibration_days"] * DAY_S)
@@ -70,14 +78,17 @@ class Context:
     def thinning(self, load):
         return min(1.0, load * self.capacity / self.trace.mean_rate())
 
-    def slowdown_time(self):
-        return self.eval_start + (self.end - self.eval_start) / 2.0
+    def slowdown_time(self, seed):
+        bin_s = self.params["report_bin_s"]
+        lo, hi = self.eval_start + bin_s, self.end - 2 * bin_s
+        rng = np.random.default_rng(np.random.SeedSequence([seed, 3]))
+        return float(rng.uniform(lo, hi))
 
-    def schedule(self, system, setting):
+    def schedule(self, system, setting, seed):
         if not setting.slowdown:
             return []
         kp, kd = system.kappa_background
-        return [(self.slowdown_time(), float(kp), float(kd))]
+        return [(self.slowdown_time(seed), float(kp), float(kd))]
 
     def workload(self, setting, seed):
         rng = np.random.default_rng(np.random.SeedSequence([seed, round(setting.load * 1000), 1]))
@@ -99,11 +110,13 @@ def make_controller(ctx, system, method, prior=None):
     if method == "adwin":
         return ctl.Adaptive(system, es, ctx.twin(system), adwin, delta)
     if method == "periodic":
-        n = max(1, len(prior["controller"]["updates"]) - 1)
+        n = max(1, len(prior["controller"]["updates"]))
         return ctl.Periodic(system, es, ctx.twin(system), (ctx.end - es) / n)
-    if method == "oracle":
+    if method == "oracle" or method.startswith("oracle_rescue_"):
         times = [u["t"] for u in prior["controller"]["updates"]]
-        return ctl.Oracle(system, es, ctx.twin(system), times, ctx.end, prior["schedule"])
+        mode, frac = parse_rescue(method) if method != "oracle" else (None, 0.0)
+        return ctl.Oracle(system, es, ctx.twin(system), times, ctx.end, prior["schedule"], rescue_mode=mode,
+                          budget_fraction=frac)
     if method == "greedy":
         return ctl.Greedy(system, es, adwin, delta)
     if method == "edge_first":
@@ -121,8 +134,8 @@ def run_once(ctx, setting, method, seed, prior=None):
     system = ctx.system(setting.slo_scale)
     workload = ctx.workload(setting, seed)
     draws = ctx.draws(system, workload, setting, seed)
-    schedule = ctx.schedule(system, setting)
-    if method == "oracle" and setting.slowdown:
+    schedule = ctx.schedule(system, setting, seed)
+    if (method == "oracle" or method.startswith("oracle_rescue_")) and setting.slowdown:
         prior = dict(prior)
         prior["controller"] = {"updates": prior["controller"]["updates"] + [{"t": schedule[0][0]}]}
     sim = Simulator(system, workload, draws, schedule, energy_from=ctx.eval_start)
@@ -131,7 +144,7 @@ def run_once(ctx, setting, method, seed, prior=None):
     bin_s = ctx.params["report_bin_s"]
     metrics, hourly = summarize(rec, workload, system, ctx.eval_start, ctx.end, bin_s)
     metrics["edge_energy_kwh"] = sim.energy_j / 3.6e6 if system.edge_power is not None else float("nan")
-    t_change = ctx.slowdown_time()
+    t_change = ctx.slowdown_time(seed)
     hourly.update(window(rec, workload, t_change - bin_s, t_change + 2 * bin_s))
     summary = controller.summary()
     alarms = [u["t"] for u in summary.get("updates", []) if u.get("trigger") not in (None, "calibration")

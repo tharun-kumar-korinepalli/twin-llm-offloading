@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -6,8 +7,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 PROFILES = ROOT / "profiles"
-RESULTS = ROOT / "results"
-FIGURES = ROOT / "figures"
+EDGE_NAME = os.environ.get("TWINOFF_EDGE", "").strip()
+EDGE_DIR = f"edge_{EDGE_NAME}" if EDGE_NAME else "edge"
+RESULTS = ROOT / "results" / EDGE_NAME if EDGE_NAME else ROOT / "results"
+FIGURES = ROOT / "figures" / EDGE_NAME if EDGE_NAME else ROOT / "figures"
+REPORT = RESULTS / "RESULTS.md" if EDGE_NAME else ROOT / "RESULTS.md"
 
 
 def load_params(path=None):

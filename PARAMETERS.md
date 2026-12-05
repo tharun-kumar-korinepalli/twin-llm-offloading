@@ -13,7 +13,7 @@ tolerance. The values themselves live in `config/params.yaml`, next to a `source
 | Chatbot SLO | TTFT 0.25 s, TPOT 0.1 s | DistServe, Table 1, OPT-13B row (smallest model in the table) |
 | SLO attainment target | 0.9 | DistServe, Sec. 1 and 6.1 (goodput at 90% attainment) |
 | GPU price | 3.03 USD per GPU-hour | Thunder Compute, RTX PRO 6000 Blackwell pricing, median of 9 providers, reviewed 20 Nov 2026 |
-| Model | Qwen/Qwen2.5-1.5B-Instruct, edge and cloud | Model card: 32,768-token context, 8,192-token generation |
+| Model | openbmb/MiniCPM5-2B, edge and cloud | Model card: dense full attention, 131,072-token context; vLLM >= 0.21 |
 | vLLM release | 0.34.0 | Pinned in `requirements-measure.txt` |
 | max_num_seqs | 256 below 70 GiB, 1024 from 70 GiB (not A100) | vLLM 0.34.0, `vllm/engine/arg_utils.py`, OpenAI server defaults |
 | GPU memory utilization | vLLM default (not set) | vLLM 0.34.0, `vllm/config/cache.py` |
@@ -71,13 +71,14 @@ The optimal policy does not depend on the GPU price, because the price only scal
 |---|---|---|
 | History before evaluation | First day of the overlap | The remaining four days are evaluation |
 | Offered load | 0.5, 1, 2 times edge capacity | Doubling grid around full load |
-| Rescue budget per alarm | 0.25, 0.5, 1 times the expected cloud cost of rescuing every running request that can still meet its SLO | Sweep without a dollar amount |
+| Rescue budget per alarm | 0.25, 0.5, 1 times the expected cloud cost of rescuing every running edge request that has met its TTFT (the candidates) | Sweep without a dollar amount |
+| Rescue ablations | At budget 0.5: random order, newest first, no freed-capacity term, true remaining lengths, rescue on the oracle twin | Isolate what the twin adds to the rescue |
 | SLO scale | 0.5, 1, 2, 4 | DistServe SLO scale method |
-| Edge slowdown | Starts in the middle of the evaluation period, size measured | Step change as in the plan |
+| Edge slowdown | Start drawn uniformly per seed in [evaluation start + 1 h, end - 2 h], lasts to the end, size measured | Ten changes at different times of day and load; the margins keep the cohort window inside the run |
 | Co-located GPU job | fp16 matrix multiply of size 8192 in a loop | Stand-in for a compute-bound job on the same GPU |
 | Repetitions per profiling point | 10 | Spread is kept as the noise distribution |
 | Cloud region for RTT | AWS eu-central-1 (Frankfurt), TCP connect to port 443 every second for 24 hours | Nearest AWS region; AWS offers RTX PRO 6000 instances |
-| Simulator validation | One hour of the evaluation trace on the real edge server | |
+| Simulator validation | First hour of the evaluation trace at load 1, requests the simulator places on the edge under the cap rule, replayed on the real edge server | Checks the simulator and the twin prediction for the same rule |
 | Seeds | 10 | As in the authors' TCC study |
 | Reporting bin | One hour | |
 | Prompt token ids | Uniform in [100, 10000), prefix caching off | Trace has no prompt text; Azure README states content does not change performance |

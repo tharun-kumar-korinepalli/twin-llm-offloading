@@ -235,6 +235,29 @@ class TwinController(Controller):
         self.policy = None
         self.estimate = None
         self.windows = None
+        self.set_rescue(None, 0.0)
+
+    def set_rescue(self, mode, budget_fraction):
+        self.rescue_mode = mode
+        self.budget_fraction = float(budget_fraction)
+        self.rescue_pending = False
+        self.rescues = []
+
+    def select_rescue(self, snapshot):
+        if self.rescue_mode == "twin_truelen":
+            lengths = rsc.TrueLength(snapshot.rest)
+        else:
+            lengths = rsc.LengthModel(self.estimate.g_samples)
+        chosen, info = rsc.select(self.sys, self.estimate, lengths, snapshot, self.rescue_mode, self.budget_fraction)
+        info["t"] = snapshot.now
+        info["m"] = snapshot.m
+        self.rescues.append(info)
+        return chosen
+
+    def summary(self):
+        out = super().summary()
+        out["rescues"] = self.rescues
+        return out
 
     def start(self, sim):
         super().start(sim)
@@ -297,10 +320,7 @@ class Adaptive(TwinController):
 
     def __init__(self, system, eval_start, twin, adwin_args, delta, rescue_mode=None, budget_fraction=0.0):
         super().__init__(system, eval_start, twin)
-        self.rescue_mode = rescue_mode
-        self.budget_fraction = float(budget_fraction)
-        self.rescue_pending = False
-        self.rescues = []
+        self.set_rescue(rescue_mode, budget_fraction)
         K = system.n_classes
         names = ["interarrival"] + [f"class{k}" for k in range(K - 1)]
         names += [f"p{k}" for k in range(K)] + [f"g{k}" for k in range(K)] + ["kpre", "kdec", "rtt"]
@@ -396,26 +416,18 @@ class Adaptive(TwinController):
                 self.rescue_pending = True
         return super().choose(i, now, m)
 
-    def select_rescue(self, snapshot):
-        lengths = rsc.LengthModel(self.estimate.g_samples)
-        chosen, info = rsc.select(self.sys, self.estimate, lengths, snapshot, self.rescue_mode, self.budget_fraction)
-        info["t"] = snapshot.now
-        info["m"] = snapshot.m
-        self.rescues.append(info)
-        return chosen
-
     def summary(self):
         out = super().summary()
         out["detections"] = {k: v.detections for k, v in self.mon.items()}
-        out["rescues"] = self.rescues
         return out
 
 
 class Oracle(TwinController):
     name = "oracle"
 
-    def __init__(self, system, eval_start, twin, times, end, kappa_schedule):
+    def __init__(self, system, eval_start, twin, times, end, kappa_schedule, rescue_mode=None, budget_fraction=0.0):
         super().__init__(system, eval_start, twin)
+        self.set_rescue(rescue_mode, budget_fraction)
         self.times = sorted(set(float(x) for x in times if eval_start <= x < end) | {float(eval_start)})
         self.end = end
         self.schedule = sorted(kappa_schedule)
@@ -457,6 +469,8 @@ class Oracle(TwinController):
             t0, est = self.plan[self.next_k]
             self.install(t0, est, "oracle")
             self.next_k += 1
+            if self.rescue_mode is not None and t0 > self.eval_start:
+                self.rescue_pending = True
 
     def choose(self, i, now, m):
         self.advance(now)

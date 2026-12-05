@@ -9,9 +9,9 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from twinoff.bench import (PowerSampler, Server, default_max_num_seqs, gpu_info, idle_power, measure_decode,
+from twinoff.bench import (PowerSampler, Server, default_max_num_seqs, gpu_info, idle_power, measure_decode, mig_uuid,
                            measure_prefill, running_grid, vllm_version)
-from twinoff.config import DATA, PROFILES, ROOT, load_params
+from twinoff.config import DATA, EDGE_DIR, PROFILES, ROOT, load_params
 
 
 def background_process():
@@ -40,14 +40,15 @@ def main():
     prompts = sorted(set(stats["prompt_quantiles"]) | {stats["tokens_max"]})
     p_med, decode_tokens = stats["prompt_median"], stats["output_p99"]
     max_model_len = stats["tokens_max"] + 1
-    out = PROFILES / args.role
+    out = PROFILES / (EDGE_DIR if args.role == "edge" else args.role)
     out.mkdir(parents=True, exist_ok=True)
     name, memory = gpu_info()
     max_seqs = default_max_num_seqs(name, memory, params["max_num_seqs_default"])
     load = background_process() if args.background else None
     started = datetime.now(timezone.utc).isoformat()
     try:
-        with Server(model, args.port, max_model_len, max_seqs, out / "server.log", args.server_arg) as srv:
+        extra = params["vllm_server_args"] + args.server_arg
+        with Server(model, args.port, max_model_len, max_seqs, out / "server.log", extra) as srv:
             per_request = p_med + decode_tokens
             max_running = int(min(max_seqs - 1, (srv.kv_tokens - max(prompts) - 1) // per_request))
             if max_running < 1:
@@ -57,14 +58,15 @@ def main():
                     "gpu_memory_mib": memory, "kv_cache_tokens": srv.kv_tokens, "max_num_seqs": max_seqs,
                     "max_model_len": max_model_len, "prompt_median": p_med, "decode_tokens": decode_tokens,
                     "prompts": prompts, "running": grid, "repetitions": args.reps, "background": args.background,
-                    "server_args": srv.args, "started_utc": started}
+                    "server_args": srv.args, "mig": mig_uuid() is not None, "started_utc": started}
             (out / "meta.json").write_text(json.dumps(meta, indent=2))
             pre = asyncio.run(measure_prefill(srv, grid, prompts, args.reps, p_med, decode_tokens, 1))
             save(pre, ["running", "prompt_tokens", "rep", "ttft_s"], out / "prefill.csv")
             power = idle_power(5.0, args.reps)
             dec = asyncio.run(measure_decode(srv, grid, args.reps, p_med, decode_tokens, 2, power, PowerSampler))
             save(dec, ["running", "rep", "tpot_s"], out / "decode.csv")
-            save(power, ["running", "rep", "watts", "samples"], out / "power.csv")
+            if mig_uuid() is None:
+                save(power, ["running", "rep", "watts", "samples"], out / "power.csv")
             if load is not None:
                 load.send_signal(signal.SIGUSR1)
                 time.sleep(5.0)
