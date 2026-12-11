@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from matplotlib import font_manager
 from matplotlib.lines import Line2D
 
 from twinoff.config import DATA, FIGURES, RESULTS, load_params
@@ -35,10 +36,12 @@ MAIN_FRACTION = 0.5
 
 
 def setup_fonts():
+    for path in sorted((Path(__file__).resolve().parents[1] / "assets" / "fonts_termes").glob("*.ttf")):
+        font_manager.fontManager.addfont(str(path))
     plt.rcParams.update({
-        "font.family": "serif", "font.serif": ["STIXGeneral"],
+        "font.family": "serif", "font.serif": ["Termes Paper", "Nimbus Roman", "Nimbus Roman No9 L", "Times New Roman", "Times", "STIXGeneral"],
         "mathtext.fontset": "stix", "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8,
-        "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.linewidth": 0.6,
+        "legend.fontsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.linewidth": 0.6,
         "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
         "lines.linewidth": 1.0, "lines.markersize": 4, "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.color": "#e0e0e0", "grid.linewidth": 0.4, "axes.axisbelow": True,
@@ -231,7 +234,7 @@ def fig_decomposition(out, summary, params):
     left = [(d, k) for d, k in left if d is not None]
     loads = sorted({d["load"] for d in rows if d["method"] == "adwin"})
     right = [next(d for d in rows if d["method"] == "adwin" and d["load"] == x) for x in loads]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(COLUMN - 0.25, 1.75), gridspec_kw={"width_ratios": [1.9, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(COLUMN - 0.3, 1.75), gridspec_kw={"width_ratios": [1.9, 1.0]})
     y = np.arange(len(left))[::-1]
     base = np.zeros(len(left))
     for c in COHORTS:
@@ -239,11 +242,16 @@ def fig_decomposition(out, summary, params):
         ax1.barh(y, vals, left=base, height=0.66, color=PALETTE[c], edgecolor="white", linewidth=0.4,
                  label=LABEL[c])
         base += vals
+    span = max(float(np.max(base)), 1.0)
     for i, (d, _) in enumerate(left):
         mid, lo, hi = ci.get((d["load"], d["method"]), (np.nan, np.nan, np.nan))
+        end = base[i]
         if np.isfinite(mid):
             ax1.errorbar(mid, y[i], xerr=[[mid - lo], [hi - mid]], fmt="none", ecolor="#252525",
                          elinewidth=0.6, capsize=1.5)
+            end = max(end, hi)
+        ax1.text(end + 0.03 * span, y[i], f"{base[i]:.0f}", va="center", ha="left", fontweight="bold")
+    ax1.set_xlim(right=ax1.get_xlim()[1] + 0.12 * span)
     ax1.set_yticks(y)
     ax1.set_yticklabels([LABEL[k] for _, k in left])
     for tick, (_, k) in zip(ax1.get_yticklabels(), left):
@@ -278,7 +286,7 @@ def fig_rescue(out, summary, params):
     if not rows:
         return
     fig, ax = plt.subplots(figsize=(COLUMN, 1.8))
-    shown, starts = [], {}
+    shown = []
     for mode in ("twin", "all", "risk"):
         k = f"rescue_{mode}"
         pts = sorted((fraction_of(r["method"]), r) for r in rows if key_of(r["method"]) == k)
@@ -293,7 +301,11 @@ def fig_rescue(out, summary, params):
         ax.plot(xs, ys, color=PALETTE[k], ls=LINESTYLE[k], lw=1.2, zorder=2)
         ax.errorbar(xs, ys, xerr=xerr, yerr=yerr, fmt="none", ecolor=PALETTE[k],
                     elinewidth=0.6, capsize=1.2, alpha=0.7, zorder=3)
-        starts[k] = (xs[0], ys[0])
+        if k == "rescue_twin":
+            for (f, _), x0, y0 in zip(pts, xs, ys):
+                ax.annotate(f"$f={f:g}$", (x0, y0), xytext=(-7, 7), textcoords="offset points", ha="right",
+                            va="bottom", color=PALETTE[k], zorder=6,
+                            bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none", "alpha": 0.9})
         ax.plot(xs, ys, ls="none", marker=MARKER[k], ms=4, mfc=PALETTE[k], mec="#1a1a1a", mew=0.4, zorder=4)
         shown.append(k)
     for m in ("adwin", "oracle", "greedy"):
@@ -304,15 +316,12 @@ def fig_rescue(out, summary, params):
         cx, clo, chi = interval(r["cost_per_1k"])
         ax.errorbar(cx, gx, xerr=[[clo], [chi]], yerr=[[glo], [ghi]], fmt="none", ecolor=PALETTE[m],
                     elinewidth=0.6, capsize=1.2, alpha=0.7, zorder=3)
-        if m == "adwin":
-            for x0, y0 in starts.values():
-                ax.plot([cx, x0], [gx, y0], color="#bdbdbd", lw=0.5, zorder=1)
         ax.plot(cx, gx, ls="none", marker=MARKER[m], ms=6 if m == "oracle" else 4, mfc=PALETTE[m], mec="white",
                 mew=0.4, zorder=5)
         shown.append(m)
     ax.set_xlabel("Cloud cost (USD per 1k requests)")
     ax.set_ylabel("Capped attainment")
-    ax.margins(x=0.08, y=0.12)
+    ax.margins(x=0.1, y=0.18)
     order = ["rescue_twin", "adwin", "rescue_all", "oracle", "rescue_risk", "greedy"]
     shown = [k for k in order if k in shown]
     fig.legend(handles=[handle(k, line=k.startswith("rescue")) for k in shown], ncol=3, loc="lower center",

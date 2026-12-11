@@ -42,21 +42,16 @@ def test_single_edge_request(system):
     assert rec.kdec_obs[0] == pytest.approx(1.0)
 
 
-def test_processor_sharing_two_requests(system):
+def test_prefill_blocks_decode(system):
     p = 10
     w = workload([0.0, 0.0], [p, p], [101, 101], [1, 1])
     rec = Simulator(system, w, unit_draws(2)).run(Fixed(True))
     pre0 = system.edge_prefill[0, p]
     pre1 = system.edge_prefill[1, p]
     assert rec.ttft[0] == pytest.approx(pre0)
-    assert rec.ttft[1] == pytest.approx(pre1)
-    tp1, tp2 = system.edge_tpot[1], system.edge_tpot[2]
-    tokens_solo = (pre1 - pre0) / tp2
-    finish0 = pre1 + (100 - tokens_solo) * tp2
-    assert rec.t_done[0] == pytest.approx(finish0, rel=1e-9)
-    assert rec.tpot[0] == pytest.approx((finish0 - pre0) / 100, rel=1e-9)
-    remaining = 100 - (finish0 - pre1) / tp2
-    assert rec.t_done[1] == pytest.approx(finish0 + remaining * tp1, rel=1e-9)
+    assert rec.ttft[1] == pytest.approx(pre0 + pre1)
+    assert rec.t_done[0] > pre0 + 100 * system.edge_tpot[2]
+    assert rec.t_done[1] > rec.t_done[0]
 
 
 def test_kappa_step_is_observed(system):

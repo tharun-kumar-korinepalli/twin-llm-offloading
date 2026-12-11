@@ -230,13 +230,19 @@ class Holder:
         await asyncio.gather(*self.tasks, return_exceptions=True)
 
 
-async def measure_prefill(server, running, prompts, reps, prompt_median, decode_tokens, seed):
+def fits(m, prompt, prompt_median, decode_tokens, kv_tokens):
+    return kv_tokens is None or m * (prompt_median + decode_tokens) + prompt <= kv_tokens
+
+
+async def measure_prefill(server, running, prompts, reps, prompt_median, decode_tokens, seed, kv_tokens=None):
     rows = []
     rng = np.random.default_rng(seed)
     async with client() as cli:
         for m in running:
             async with Holder(cli, server, m, prompt_median, decode_tokens, rng):
                 for p in prompts:
+                    if not fits(m, p, prompt_median, decode_tokens, kv_tokens):
+                        continue
                     for r in range(reps):
                         t = await stream(cli, server, prompt_ids(rng, p), 1)
                         rows.append((m, p, r, t.ttft))

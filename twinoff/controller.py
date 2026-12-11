@@ -412,7 +412,7 @@ class Adaptive(TwinController):
             est = self.windows.estimate(now, arr, lengths, kpre_s, kdec_s, rtt_s, self.estimate, cache_rtt=True)
             self.install(now, est, ",".join(names))
             self.reset_monitors(now, names)
-            if self.rescue_mode is not None:
+            if self.rescue_mode is not None and {"kpre", "kdec"} & set(names):
                 self.rescue_pending = True
         return super().choose(i, now, m)
 

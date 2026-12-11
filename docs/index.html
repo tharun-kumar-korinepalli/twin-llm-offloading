@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Commitment Tail: Do In-Flight LLM Requests Need Rescue When an Edge Digital Twin Goes Stale?</title>
+  <meta name="description" content="Twin-guided edge-cloud offloading of LLM requests. When the edge GPU slows down, how many SLO misses come from requests already committed to the edge, and can a rescue at the change alarm recover them?">
+  <meta name="keywords" content="digital twin, Internet of Vehicles, vehicular edge computing, LLM serving, computation offloading, change detection">
+  <meta name="author" content="Tharun Kumar Korine Palli, Shilpa Golla">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Commitment Tail: Do In-Flight LLM Requests Need Rescue When an Edge Digital Twin Goes Stale?">
+  <meta property="og:description" content="Splitting the SLO deficit after an edge slowdown into in-flight, detection-delay and recovery cohorts, with a twin-guided rescue of running requests.">
+  <meta property="og:image" content="https://tharun-kumar-korinepalli.github.io/twin-llm-offloading/static/images/fig_teaser.png">
+  <meta property="og:url" content="https://tharun-kumar-korinepalli.github.io/twin-llm-offloading/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Source+Code+Pro&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-2 publication-title">The Commitment Tail: Do In-Flight LLM Requests Need Rescue When an Edge Digital Twin Goes Stale?</h1>
+      <div class="is-size-5 publication-authors">
+        <span class="author-block"><a href="mailto:tharunkumar.korinepalli@thws.de">Tharun Kumar Korine Palli</a><sup>1</sup>,</span>
+        <span class="author-block"><a href="mailto:shilpa.golla@stud.th-deg.de">Shilpa Golla</a><sup>2</sup></span>
+      </div>
+      <div class="is-size-6 publication-affiliations">
+        <span class="author-block"><sup>1</sup>Technologietransferzentrum Kitzingen (TTZ-KT), Technische Hochschule W&uuml;rzburg-Schweinfurt (THWS), Germany</span>
+        <span class="author-block"><sup>2</sup>Deggendorf Institute of Technology (DIT), Germany</span>
+      </div>
+      <div class="publication-links">
+        <span class="link-block">
+          <a class="button is-normal is-rounded is-dark" disabled title="The paper will be linked here once it is public">
+            <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://github.com/tharun-kumar-korinepalli/twin-llm-offloading" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://github.com/tharun-kumar-korinepalli/twin-llm-offloading/tree/main/results" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-table"></i></span><span>Results</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="#bibtex" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container is-max-desktop">
+    <figure class="figure-block">
+      <img src="static/images/fig_teaser.png" alt="Timeline of LLM requests on an edge GPU before and after a slowdown, the change alarm and the rescue">
+      <figcaption><b>The commitment tail.</b> Each bar is one LLM request, from its arrival to its last token. At t<sub>c</sub> a perception job starts on the edge GPU and slows it down. At t<sub>d</sub> the change detector raises an alarm and the twin, which admits new requests, is rebuilt. Rebuilding the twin does not help requests that already run on the slowed edge. At t<sub>d</sub> a rescue can move some of them to the cloud within a budget.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Abstract</h2>
+    <div class="content has-text-justified">
+      <p>Roadside and edge GPUs can serve large language model (LLM) queries for vehicles and IoT devices, with a cloud GPU for overflow. A digital twin of the edge can decide which requests the edge admits. An admitted request holds the edge GPU for its whole decode, so when another job slows the GPU, rebuilding the twin repairs only later decisions. The requests already committed to the edge form what this paper calls the commitment tail. This paper (1) splits the extra service-level objective (SLO) misses after a slowdown into in-flight, detection-delay and recovery cohorts against a paired run without the slowdown, (2) adds a rescue that moves running edge requests to the cloud at each slowdown alarm, chosen by expected SLO gain per cloud dollar within a budget, and (3) evaluates both on three days of the Azure LLM inference trace with latency profiles measured on a laptop GPU, a server GPU slice and a cloud GPU.</p>
+      <p>On the server edge, no request in flight at the slowdown gained an extra SLO miss in any of 18 runs, although up to 38 were in flight. At load 1, requests admitted before the slowdown alarm gained 18.8 extra misses per run, and edge requests still running at the alarm held only 3.4 of them, so the twin rescue moved no request at any budget. The twin rebuilt on alarms came within 0.8 points of cloud-only attainment at 9.8% lower cost and beat greedy admission by 3.7 points in all eight seeds. On the laptop edge greedy matched it at 5% lower cost.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <figure class="figure-block">
+      <img src="static/images/fig_system_wide.png" alt="System overview: twin, change detector, edge GPU, cloud GPU and rescue">
+      <figcaption>Twin-guided admission with change-triggered rescue. The twin is the occupation-measure linear program of a constrained Markov decision process. Nine ADWIN detectors watch arrivals, lengths, slowdowns and the round-trip time to the cloud. At a slowdown alarm the twin is rebuilt, and the rescue moves selected running requests to the cloud, which recomputes their prompt and generated tokens.</figcaption>
+    </figure>
+    <div class="content has-text-justified">
+      <p>The extra SLO misses after the slowdown at t<sub>c</sub> are split by arrival time against a paired run with the same seed and no slowdown. The in-flight cohort holds requests already on the edge at t<sub>c</sub>. The detection-delay cohort holds requests admitted between t<sub>c</sub> and the first alarm. The recovery cohort holds the rest of a two-hour window. The rescue bound is the share of the deficit that belongs to edge requests still running at the alarm, which is the most any rescue at the alarm could recover.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+    <h3 class="title is-4">The commitment tail is empty</h3>
+    <figure class="figure-block">
+      <img src="static/images/fig_decomposition.png" alt="Extra SLO misses per cohort and time to the slowdown alarm, one marker per run">
+      <figcaption>The commitment tail of the ADWIN twin on the server edge, with one marker per run. (a) Extra SLO misses of each cohort against the paired run without the slowdown. A negative value means that the slowed run met more SLOs than its pair. (b) Time from the slowdown to the first alarm on a slowdown stream. The dashed line marks two hours.</figcaption>
+    </figure>
+    <div class="content has-text-justified">
+      <p>A twin that minimizes cloud cost keeps the edge lightly loaded. At load 1 it sends only 19% of the requests to the edge, and none of the 2 to 38 requests in flight at the slowdown gained an extra miss in any run. The extra misses come from the detection delay and from recovery. The rescue bound is 3.4 misses per run, so the twin rescue moved no request at any budget.</p>
+    </div>
+
+    <h3 class="title is-4">Main setting</h3>
+    <div class="table-container">
+      <table class="table is-narrow is-hoverable is-fullwidth results-table">
+        <thead>
+          <tr><th>Method</th><th>Code (%)</th><th>Chat (%)</th><th>Capped att. (%)</th><th>USD/1k</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Static twin</td><td>81.7</td><td>68.8</td><td>73.9</td><td>0.0274</td></tr>
+          <tr><td>Periodic twin</td><td>87.4</td><td>88.6</td><td>88.1</td><td>0.0331</td></tr>
+          <tr class="is-selected-row"><td>ADWIN twin</td><td>87.6</td><td>88.8</td><td>88.3</td><td>0.0333</td></tr>
+          <tr><td>Oracle twin</td><td>87.4</td><td>88.6</td><td>88.1</td><td>0.0331</td></tr>
+          <tr><td>Greedy</td><td>83.5</td><td>85.2</td><td>84.6</td><td>0.0278</td></tr>
+          <tr><td>Edge first</td><td>38.4</td><td>32.9</td><td>35.1</td><td>0.0156</td></tr>
+          <tr><td>Cloud only</td><td>87.6</td><td>91.0</td><td>89.1</td><td>0.0369</td></tr>
+          <tr><td>ADWIN + any rescue</td><td>87.6</td><td>88.8</td><td>88.3</td><td>0.0333</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Server edge, load 1, SLO scale 1, with the edge slowdown, mean over 8 seeds. USD/1k is the cloud cost per 1000 requests. All rescue rules and budgets give the same values as the ADWIN twin.</p>
+
+    <h3 class="title is-4">When the twin pays off</h3>
+    <figure class="figure-block figure-narrow">
+      <img src="static/images/fig_sweeps.png" alt="Capped attainment and cloud cost over load and SLO scale for five policies">
+      <figcaption>Load and SLO-scale sweeps on the server edge without the slowdown. (a, b) Capped attainment. (c, d) Cloud cost per 1000 requests. Shaded bands give 95% intervals.</figcaption>
+    </figure>
+    <div class="content has-text-justified">
+      <p>The twin rebuilt on alarms gains most over greedy admission at high load and loose SLOs: 14.4 points at load 2 and 20.4 points at SLO scale 4. On the laptop edge, which holds at most six requests, greedy matches the twin at 5% lower cost.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Reproduce</h2>
+    <div class="content">
+      <p>The simulator runs on CPU. Every latency comes from profiles measured with vLLM 0.34.0 and MiniCPM5-2B, and every parameter is listed with its source in <a href="https://github.com/tharun-kumar-korinepalli/twin-llm-offloading/blob/main/PARAMETERS.md">PARAMETERS.md</a>.</p>
+<pre><code>git clone https://github.com/tharun-kumar-korinepalli/twin-llm-offloading.git
+cd twin-llm-offloading
+pip install -r requirements.txt &amp;&amp; pip install -e .
+python scripts/prepare_trace.py
+bash scripts/run_final.sh</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">BibTeX</h2>
+<pre><code>@misc{korinepalli2026commitment,
+  title        = {The Commitment Tail: Do In-Flight {LLM} Requests Need Rescue When an Edge Digital Twin Goes Stale?},
+  author       = {Korine Palli, Tharun Kumar and Golla, Shilpa},
+  year         = {2026},
+  howpublished = {\url{https://github.com/tharun-kumar-korinepalli/twin-llm-offloading}}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="content has-text-centered">
+      <p>The layout of this page follows the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a>, which builds on the <a href="https://nerfies.github.io">Nerfies</a> project page. The page is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

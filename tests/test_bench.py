@@ -97,3 +97,9 @@ def test_decode_with_power_records_rows(mock_client):
     dec = asyncio.run(bench.measure_decode(FakeServer(), [1, 2], 2, 20, 5, 0, rows, FakeSampler))
     assert len(dec) == (1 + 2) * 2
     assert rows == [(1, 0, 31.0, 2), (1, 1, 31.0, 2), (2, 0, 31.0, 2), (2, 1, 31.0, 2)]
+
+
+def test_fits_checks_kv_room():
+    assert bench.fits(2, 100, 50, 10, 220)
+    assert not bench.fits(2, 101, 50, 10, 220)
+    assert bench.fits(100, 10**6, 50, 10, None)

@@ -8,6 +8,11 @@ from . import cmdp
 from .system import noise_cdf
 
 
+WAIT_POINTS = 8
+NOISE_POINTS = 64
+BINS = 48
+
+
 @dataclass
 class Estimate:
     lam: np.ndarray
@@ -63,6 +68,8 @@ class Twin:
         self.dec_cost = system.cloud_decode_cost()
         self.cache_key = None
         self.cache_value = None
+        grid = (np.arange(NOISE_POINTS) + 0.5) / NOISE_POINTS
+        self.cloud_nu = np.quantile(system.cloud_prefill_noise, grid)
 
     def cloud_meet_cached(self, est):
         if est.rtt_key is not None and est.rtt_key == self.cache_key:
@@ -75,7 +82,7 @@ class Twin:
     def cloud_meet(self, rtt, used, chunk=256):
         s = self.s
         r = np.sort(np.asarray(rtt, dtype=float))
-        nu = s.cloud_prefill_noise
+        nu = self.cloud_nu
         out = np.zeros((s.n_classes, s.p_max + 1))
         for k in range(s.n_classes):
             cols = np.flatnonzero(used[k])
@@ -86,22 +93,42 @@ class Twin:
             out[k] *= noise_cdf(s.cloud_decode_noise, s.tpot_slo[k] / self.cloud_tpot[k])
         return out
 
-    def edge_meet(self, pre, tpot_next, k):
+    def edge_meet(self, pre, tpot_next, k, rho=0.0, wait=0.0):
         s = self.s
         ttft_ok = noise_cdf(s.edge_prefill_noise, s.ttft_slo[k] / pre)
+        if rho > 0.0 and wait > 0.0:
+            busy = -(wait / rho) * np.log(1.0 - (np.arange(WAIT_POINTS) + 0.5) / WAIT_POINTS)
+            delayed = np.mean([noise_cdf(s.edge_prefill_noise, max(s.ttft_slo[k] - x, 0.0) / pre) for x in busy], axis=0)
+            ttft_ok = (1.0 - rho) * ttft_ok + rho * delayed
         tpot_ok = noise_cdf(s.edge_decode_noise, s.tpot_slo[k] / tpot_next)
         return ttft_ok * tpot_ok[:, None]
 
-    def tables(self, est, levels):
+    def tables(self, est, levels, rho=0.0, wait=0.0):
+        key = (levels, round(rho, 3), round(wait, 4))
+        if getattr(self, "_tab_est", None) is est and self._tab_key == key:
+            return self._tab_val
+        self._tab_est, self._tab_key, self._tab_val = est, key, self._tables(est, levels, rho, wait)
+        return self._tab_val
+
+    def load(self, flow, tab):
+        n = flow.shape[0]
+        rho = min(float((flow * tab["pre0"][:n]).sum()), 0.95)
+        second = float((flow * tab["pre02"][:n]).sum())
+        return rho, second / (2.0 * (1.0 - rho))
+
+    def _tables(self, est, levels, rho, wait):
         s = self.s
         K = s.n_classes
+        cols = np.flatnonzero(est.count.sum(axis=0) > 0)
         pcl = self.cloud_meet_cached(est) if est.rtt_key is not None else self.cloud_meet(est.rtt, est.count > 0)
-        kc = est.count * self.pre_cost[None, :] + est.gsum * self.dec_cost[:, None]
-        tok = est.count * self.ps[None, :] + est.gsum + est.count
-        n_cls = est.count.sum(axis=1)
-        pre = s.edge_prefill[: levels + 1] * est.kappa_prefill
+        pcl = pcl[:, cols]
+        count, gsum = est.count[:, cols], est.gsum[:, cols]
+        kc = count * self.pre_cost[cols][None, :] + gsum * self.dec_cost[:, None]
+        tok = count * self.ps[cols][None, :] + gsum + count
+        n_cls = count.sum(axis=1)
+        pre = s.edge_prefill[: levels + 1][:, cols] * est.kappa_prefill
         nxt = np.minimum(np.arange(levels + 1) + 1, len(s.edge_tpot) - 1)
-        tpot_next = s.edge_tpot[nxt] * est.kappa_decode
+        tpot_next = s.edge_tpot[nxt] * est.kappa_decode / (1.0 - rho)
         J = 2 * K
         q = np.zeros((levels + 1, J))
         p_cl = np.zeros((levels + 1, J))
@@ -109,30 +136,44 @@ class Twin:
         k_cl = np.zeros((levels + 1, J))
         n = np.zeros((levels + 1, J))
         pre_sum = np.zeros((levels + 1, J))
+        pre0_sum = np.zeros((levels + 1, J))
+        pre02_sum = np.zeros((levels + 1, J))
         g_sum = np.zeros((levels + 1, J))
         t_sum = np.zeros((levels + 1, J))
+        if BINS and cols.size > BINS:
+            edges = np.unique(np.geomspace(1, s.p_max + 1, BINS + 1).astype(np.int64))
+            keep, b = np.unique(np.searchsorted(edges, cols, side="right") - 1, return_inverse=True)
+            total = count.sum(axis=0)
+            rep = np.rint(np.bincount(b, weights=total * cols) / np.bincount(b, weights=total)).astype(np.int64)
+            pre_rep = s.edge_prefill[: levels + 1][:, rep] * est.kappa_prefill
         for k in range(K):
             feas = pre <= s.ttft_slo[k]
-            meet_e = self.edge_meet(pre, tpot_next, k)
+            if BINS and cols.size > BINS:
+                meet_e = self.edge_meet(pre_rep, tpot_next, k, rho, wait)[:, b]
+            else:
+                meet_e = self.edge_meet(pre, tpot_next, k, rho, wait)
             for e, mask in ((0, ~feas), (1, feas)):
                 j = 2 * k + e
-                w = mask * est.count[k][None, :]
+                w = mask * count[k][None, :]
                 n[:, j] = w.sum(axis=1)
                 p_cl[:, j] = (w * pcl[k][None, :]).sum(axis=1)
                 p_e[:, j] = (w * meet_e).sum(axis=1)
                 k_cl[:, j] = (mask * kc[k][None, :]).sum(axis=1)
                 pre_sum[:, j] = (w * pre).sum(axis=1)
-                g_sum[:, j] = (mask * est.gsum[k][None, :]).sum(axis=1)
+                pre0_sum[:, j] = (w * pre[0][None, :]).sum(axis=1)
+                pre02_sum[:, j] = (w * pre[0][None, :] ** 2).sum(axis=1)
+                g_sum[:, j] = (mask * gsum[k][None, :]).sum(axis=1)
                 t_sum[:, j] = (mask * tok[k][None, :]).sum(axis=1)
                 q[:, j] = n[:, j] / n_cls[k] if n_cls[k] > 0 else 0.0
         safe = np.where(n > 0, n, 1.0)
-        return {"q": q, "p_cloud": p_cl / safe, "p_edge": p_e / safe, "k_cloud": k_cl / safe, "pre": pre_sum / safe,
+        return {"q": q, "p_cloud": p_cl / safe, "p_edge": p_e / safe, "k_cloud": k_cl / safe, "pre": pre_sum / safe, "pre0": pre0_sum / safe, "pre02": pre02_sum / safe, "stretch": 1.0 / (1.0 - rho),
                 "g": g_sum / safe, "tok": t_sum / safe, "n": n}
 
     def build(self, est):
         started = time.perf_counter()
         s = self.s
         top = int(min(s.edge_tpot_cap(est.kappa_decode), s.edge_max_seqs))
+        self._top = top
         tab = self.tables(est, top)
         best, best_key = None, None
         candidates = []
@@ -186,9 +227,9 @@ class Twin:
         for lvl in range(1, levels + 1):
             wl = cum_w[lvl - 1]
             if wl > 0:
-                occ = (cum_pre[lvl - 1] + cum_g[lvl - 1] * tpot_e[lvl]) / wl
+                occ = (cum_pre[lvl - 1] + cum_g[lvl - 1] * tpot_e[lvl] * tab["stretch"]) / wl
             else:
-                occ = float(tab["pre"][lvl - 1].max() + tab["g"][lvl - 1].max() * tpot_e[lvl])
+                occ = float(tab["pre"][lvl - 1].max() + tab["g"][lvl - 1].max() * tpot_e[lvl] * tab["stretch"])
             mu[lvl] = lvl / occ
         return mu
 
@@ -209,12 +250,18 @@ class Twin:
         flow[:top] = tab["q"][:top] * lam_type[None, :] * init
         seen = []
         for it in range(1, self.max_iter + 1):
+            tab = self.tables(est, top, *self.load(flow, tab))
             wsum = flow.sum()
             tbar = float((flow * tab["tok"]).sum() / wsum) if wsum > 0 else float(s.p_max + 1)
             levels = int(min(top, s.edge_kv // tbar))
             mu = self.mu(flow, tab, levels, tpot_e)
             pr = self.problem(est, tab, levels, mu)
-            sol = cmdp.solve(pr, self.lp_tol)
+            try:
+                sol = cmdp.solve(pr, self.lp_tol)
+            except RuntimeError:
+                if not seen:
+                    seen.append(Candidate(self.fallback(levels, J), levels, it, False, "lp failed"))
+                return seen
             admit = self.admission(sol, levels, J)
             repeat = any(c.levels == levels and np.allclose(c.admit, admit, atol=self.tol, rtol=0.0) for c in seen)
             if repeat:
@@ -225,6 +272,9 @@ class Twin:
             flow = np.zeros((top + 1, J))
             flow[:levels] = sol.y[:levels, None] * pr.rate[:levels] * admit
         return seen
+
+    def fallback(self, levels, J):
+        return np.tile([0.0, 1.0], (levels, J // 2))
 
     def admission(self, sol, levels, J):
         out = np.zeros((levels, J))
@@ -248,7 +298,8 @@ class Twin:
     def evaluate(self, est, admit, levels, tab=None):
         s = self.s
         J = 2 * s.n_classes
-        tab = tab if tab is not None else self.tables(est, levels)
+        top = max(levels, getattr(self, "_top", levels))
+        tab = tab if tab is not None else self.tables(est, top)
         a = np.asarray(admit, dtype=float).reshape(-1, J)[:levels]
         tpot_e = s.edge_tpot * est.kappa_decode
         rate = self.problem(est, tab, levels, np.zeros(levels + 1)).rate
@@ -256,6 +307,8 @@ class Twin:
         mu = np.zeros(levels + 1)
         for _ in range(self.max_iter):
             flow = rate[:levels] * a if y is None else y[:levels, None] * rate[:levels] * a
+            tab = self.tables(est, top, *self.load(flow, tab))
+            rate = self.problem(est, tab, levels, np.zeros(levels + 1)).rate
             mu = self.mu(flow, tab, levels, tpot_e)
             y_new = cmdp.stationary((rate[:levels] * a).sum(axis=1), mu)
             done = y is not None and float(np.max(np.abs(y_new - y))) <= self.tol
@@ -295,6 +348,6 @@ def edge_capacity(system, p, g, kappa=(1.0, 1.0)):
     levels = int(min(levels, system.edge_kv // tbar))
     if levels <= 0:
         return 0.0, 0
-    occ = float(np.mean(system.edge_prefill[levels - 1, p] * pre_k
-                        + np.maximum(g.astype(float) - 1.0, 0.0) * system.edge_tpot[levels] * dec_k))
-    return levels / occ, levels
+    occ = float(np.mean(system.edge_prefill[0, p] * pre_k
+                        + np.maximum(g.astype(float) - 1.0, 0.0) * system.edge_tpot[levels] * dec_k / levels))
+    return 1.0 / occ, levels

@@ -110,7 +110,7 @@ def detection(frame):
         t0 = run["schedule"][0][0]
         det = run["controller"]["detections"]
         first = [t for key in ("kpre", "kdec") for t in det.get(key, []) if t >= t0]
-        any_alarm = run.get("first_alarm_after_change")
+        any_alarm = run.get("first_any_alarm_after_change")
         out.append({"load": run["setting"]["load"], "seed": run["seed"],
                     "delay_s": (min(first) - t0) if first else None,
                     "any_stream_delay_s": (any_alarm - t0) if any_alarm is not None else None})
@@ -139,7 +139,7 @@ def decomposition(frame, run_dir, bin_s):
         excess = (~a["w_meet"]).astype(float) - (~b["w_meet"]).astype(float)
         cohorts = {"in_flight": (t < t_c) & (a["w_done"] > t_c),
                    "detection_delay": (t >= t_c) & (t < t_d),
-                   "recovery": (t >= t_d) & (t < min(t_d + bin_s, end))}
+                   "recovery": (t >= t_d) & (t < end)}
         item = {"load": s["load"], "slo_scale": s["slo_scale"], "method": run["method"], "seed": run["seed"],
                 "detection_delay_s": t_d - t_c}
         for name, mask in cohorts.items():
@@ -209,7 +209,7 @@ def markdown(table, tests, acc, det, validation, decomp=()):
         lines += ["## Detection of the edge slowdown", "",
                   f"Slowdown streams (kpre, kdec): detected in {len(delays)} of {len(det)} runs, median delay "
                   f"{np.median(delays):.1f} s." if delays else "Slowdown streams: not detected.",
-                  f"First alarm on any stream (t_d, the first rebuild): {len(any_delays)} of {len(det)} runs, "
+                  f"First alarm on any stream (first rebuild of any kind): {len(any_delays)} of {len(det)} runs, "
                   f"median delay {np.median(any_delays):.1f} s." if any_delays else "No alarm after the change.", ""]
     if decomp:
         lines += ["## Post-change SLO deficit by cohort", "",

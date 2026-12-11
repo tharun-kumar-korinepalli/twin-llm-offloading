@@ -1,0 +1,1942 @@
+{
+  "table": [
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8904680170751321,
+        "lo": 0.8902511816749018,
+        "hi": 0.8906906716748352
+      },
+      "att_code": {
+        "mean": 0.8760128558614557,
+        "lo": 0.8754521455369488,
+        "hi": 0.8765664700142601
+      },
+      "att_chat": {
+        "mean": 0.9021136369462,
+        "lo": 0.9012263851466309,
+        "hi": 0.9029311871433021
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.4166666666666667,
+        "lo": 0.4041666666666667,
+        "hi": 0.4291666666666667
+      },
+      "cost_per_1k": {
+        "mean": 0.034070982736223145,
+        "lo": 0.033944269217659806,
+        "hi": 0.034201921467551695
+      },
+      "edge_share": {
+        "mean": 0.18670572445424652,
+        "lo": 0.17700158462748167,
+        "hi": 0.19597556033474908
+      },
+      "forced_share": {
+        "mean": 1.3313394203410086e-05,
+        "lo": 0.0,
+        "hi": 3.9940182610230255e-05
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 1.5480690934197775e-06,
+        "lo": 0.0,
+        "hi": 4.644207280259332e-06
+      },
+      "stall_p99": {
+        "mean": 0.25718797185511927,
+        "lo": 0.25718797185511927,
+        "hi": 0.25718797185511927
+      },
+      "energy_kwh": {
+        "mean": 0.7039094259240696,
+        "lo": 0.6829843090128151,
+        "hi": 0.7238827437825832
+      },
+      "updates": {
+        "mean": 338.7,
+        "lo": 294.4,
+        "hi": 384.7
+      },
+      "twin_seconds": {
+        "mean": 249.96628330290696,
+        "lo": 213.6564687096606,
+        "hi": 290.698814451453
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_lifo@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8904680170751321,
+        "lo": 0.8902511816749018,
+        "hi": 0.8906906716748352
+      },
+      "att_code": {
+        "mean": 0.8760128558614557,
+        "lo": 0.8754521455369488,
+        "hi": 0.8765664700142601
+      },
+      "att_chat": {
+        "mean": 0.9021136369462,
+        "lo": 0.9012263851466309,
+        "hi": 0.9029311871433021
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.4166666666666667,
+        "lo": 0.4041666666666667,
+        "hi": 0.4291666666666667
+      },
+      "cost_per_1k": {
+        "mean": 0.034070982736223145,
+        "lo": 0.033944269217659806,
+        "hi": 0.034201921467551695
+      },
+      "edge_share": {
+        "mean": 0.18670572445424652,
+        "lo": 0.17700158462748167,
+        "hi": 0.19597556033474908
+      },
+      "forced_share": {
+        "mean": 1.3313394203410086e-05,
+        "lo": 0.0,
+        "hi": 3.9940182610230255e-05
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 1.5480690934197775e-06,
+        "lo": 0.0,
+        "hi": 4.644207280259332e-06
+      },
+      "stall_p99": {
+        "mean": 0.25718797185511927,
+        "lo": 0.25718797185511927,
+        "hi": 0.25718797185511927
+      },
+      "energy_kwh": {
+        "mean": 0.7039094259240696,
+        "lo": 0.6829843090128151,
+        "hi": 0.7238827437825832
+      },
+      "updates": {
+        "mean": 338.7,
+        "lo": 294.4,
+        "hi": 384.7
+      },
+      "twin_seconds": {
+        "mean": 254.29228653560858,
+        "lo": 218.59333223975463,
+        "hi": 293.31369889120543
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_random@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8904680170751321,
+        "lo": 0.8902511816749018,
+        "hi": 0.8906906716748352
+      },
+      "att_code": {
+        "mean": 0.8760128558614557,
+        "lo": 0.8754521455369488,
+        "hi": 0.8765664700142601
+      },
+      "att_chat": {
+        "mean": 0.9021136369462,
+        "lo": 0.9012263851466309,
+        "hi": 0.9029311871433021
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.4166666666666667,
+        "lo": 0.4041666666666667,
+        "hi": 0.4291666666666667
+      },
+      "cost_per_1k": {
+        "mean": 0.034070982736223145,
+        "lo": 0.033944269217659806,
+        "hi": 0.034201921467551695
+      },
+      "edge_share": {
+        "mean": 0.18670572445424652,
+        "lo": 0.17700158462748167,
+        "hi": 0.19597556033474908
+      },
+      "forced_share": {
+        "mean": 1.3313394203410086e-05,
+        "lo": 0.0,
+        "hi": 3.9940182610230255e-05
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 1.5480690934197775e-06,
+        "lo": 0.0,
+        "hi": 4.644207280259332e-06
+      },
+      "stall_p99": {
+        "mean": 0.25718797185511927,
+        "lo": 0.25718797185511927,
+        "hi": 0.25718797185511927
+      },
+      "energy_kwh": {
+        "mean": 0.7039094259240696,
+        "lo": 0.6829843090128151,
+        "hi": 0.7238827437825832
+      },
+      "updates": {
+        "mean": 338.7,
+        "lo": 294.4,
+        "hi": 384.7
+      },
+      "twin_seconds": {
+        "mean": 258.32379071757896,
+        "lo": 220.4801078592135,
+        "hi": 300.37379387099526
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_twin@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8904680170751321,
+        "lo": 0.8902511816749018,
+        "hi": 0.8906906716748352
+      },
+      "att_code": {
+        "mean": 0.8760128558614557,
+        "lo": 0.8754521455369488,
+        "hi": 0.8765664700142601
+      },
+      "att_chat": {
+        "mean": 0.9021136369462,
+        "lo": 0.9012263851466309,
+        "hi": 0.9029311871433021
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.4166666666666667,
+        "lo": 0.4041666666666667,
+        "hi": 0.4291666666666667
+      },
+      "cost_per_1k": {
+        "mean": 0.034070982736223145,
+        "lo": 0.033944269217659806,
+        "hi": 0.034201921467551695
+      },
+      "edge_share": {
+        "mean": 0.18670572445424652,
+        "lo": 0.17700158462748167,
+        "hi": 0.19597556033474908
+      },
+      "forced_share": {
+        "mean": 1.3313394203410086e-05,
+        "lo": 0.0,
+        "hi": 3.9940182610230255e-05
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 1.5480690934197775e-06,
+        "lo": 0.0,
+        "hi": 4.644207280259332e-06
+      },
+      "stall_p99": {
+        "mean": 0.25718797185511927,
+        "lo": 0.25718797185511927,
+        "hi": 0.25718797185511927
+      },
+      "energy_kwh": {
+        "mean": 0.7039094259240696,
+        "lo": 0.6829843090128151,
+        "hi": 0.7238827437825832
+      },
+      "updates": {
+        "mean": 338.7,
+        "lo": 294.4,
+        "hi": 384.7
+      },
+      "twin_seconds": {
+        "mean": 256.4450652150932,
+        "lo": 219.42743665993535,
+        "hi": 297.3532351190349
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "greedy",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8868757523303078,
+        "lo": 0.8864866311655673,
+        "hi": 0.8872665728308314
+      },
+      "att_code": {
+        "mean": 0.8678330908941729,
+        "lo": 0.8672546138970096,
+        "hi": 0.8684154688827854
+      },
+      "att_chat": {
+        "mean": 0.8994392378825309,
+        "lo": 0.899034315747546,
+        "hi": 0.8998508359841938
+      },
+      "below_code": {
+        "mean": 0.975,
+        "lo": 0.9645833333333332,
+        "hi": 0.9854166666666666
+      },
+      "below_chat": {
+        "mean": 0.4145833333333333,
+        "lo": 0.4,
+        "hi": 0.4291666666666667
+      },
+      "cost_per_1k": {
+        "mean": 0.031141369283620834,
+        "lo": 0.03110603091908053,
+        "hi": 0.031176110544240552
+      },
+      "edge_share": {
+        "mean": 0.3926317983041997,
+        "lo": 0.3922652410631942,
+        "hi": 0.3929910946500667
+      },
+      "forced_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "energy_kwh": {
+        "mean": 1.104892929659454,
+        "lo": 1.1034192221612487,
+        "hi": 1.1064387071767574
+      },
+      "updates": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "twin_seconds": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8869447722841942,
+        "lo": 0.8848565704003651,
+        "hi": 0.8888645253617536
+      },
+      "att_code": {
+        "mean": 0.8760323781313296,
+        "lo": 0.875491046757325,
+        "hi": 0.8765547188455067
+      },
+      "att_chat": {
+        "mean": 0.8948660485613237,
+        "lo": 0.8909668981171196,
+        "hi": 0.898620239028892
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.5395833333333333,
+        "lo": 0.475,
+        "hi": 0.6104166666666666
+      },
+      "cost_per_1k": {
+        "mean": 0.0351823075942666,
+        "lo": 0.03479743182832429,
+        "hi": 0.03558456655366197
+      },
+      "edge_share": {
+        "mean": 0.1155649335773656,
+        "lo": 0.09016171250920012,
+        "hi": 0.13982852181895783
+      },
+      "forced_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "energy_kwh": {
+        "mean": 0.7407407576150431,
+        "lo": 0.7090268419471184,
+        "hi": 0.7731651475076015
+      },
+      "updates": {
+        "mean": 365.9,
+        "lo": 317.8,
+        "hi": 408.5
+      },
+      "twin_seconds": {
+        "mean": 257.5087831837278,
+        "lo": 223.22301261678308,
+        "hi": 293.3898201753755
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_lifo@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8869457011256502,
+        "lo": 0.8848567337938543,
+        "hi": 0.8888650756302355
+      },
+      "att_code": {
+        "mean": 0.8760284714235123,
+        "lo": 0.8754903867255016,
+        "hi": 0.8765490206137023
+      },
+      "att_chat": {
+        "mean": 0.8948701511675043,
+        "lo": 0.8909709087932823,
+        "hi": 0.8986276418871928
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.5395833333333333,
+        "lo": 0.475,
+        "hi": 0.6104166666666666
+      },
+      "cost_per_1k": {
+        "mean": 0.03518273969456177,
+        "lo": 0.03479774102092295,
+        "hi": 0.0355854307542523
+      },
+      "edge_share": {
+        "mean": 0.11558753538612951,
+        "lo": 0.09018034838803446,
+        "hi": 0.13982852181895783
+      },
+      "forced_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "migrated_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": 0.10211001481203115,
+        "lo": 0.10211001481203115,
+        "hi": 0.10211001481203115
+      },
+      "energy_kwh": {
+        "mean": 0.7404485063566641,
+        "lo": 0.7084874152575523,
+        "hi": 0.7728710790046671
+      },
+      "updates": {
+        "mean": 364.9,
+        "lo": 317.1,
+        "hi": 407.9
+      },
+      "twin_seconds": {
+        "mean": 245.1664218203783,
+        "lo": 211.31986712799414,
+        "hi": 280.70201907365885
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_random@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8869457011256502,
+        "lo": 0.8848567337938543,
+        "hi": 0.8888650756302355
+      },
+      "att_code": {
+        "mean": 0.8760284714235123,
+        "lo": 0.8754903867255016,
+        "hi": 0.8765490206137023
+      },
+      "att_chat": {
+        "mean": 0.8948701511675043,
+        "lo": 0.8909709087932823,
+        "hi": 0.8986276418871928
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.5395833333333333,
+        "lo": 0.475,
+        "hi": 0.6104166666666666
+      },
+      "cost_per_1k": {
+        "mean": 0.03518273969456177,
+        "lo": 0.03479774102092295,
+        "hi": 0.0355854307542523
+      },
+      "edge_share": {
+        "mean": 0.11558753538612951,
+        "lo": 0.09018034838803446,
+        "hi": 0.13982852181895783
+      },
+      "forced_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "migrated_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": 0.10211001481203115,
+        "lo": 0.10211001481203115,
+        "hi": 0.10211001481203115
+      },
+      "energy_kwh": {
+        "mean": 0.7404485063566641,
+        "lo": 0.7084874152575523,
+        "hi": 0.7728710790046671
+      },
+      "updates": {
+        "mean": 364.9,
+        "lo": 317.1,
+        "hi": 407.9
+      },
+      "twin_seconds": {
+        "mean": 244.73693272759047,
+        "lo": 215.85991376230302,
+        "hi": 275.71714331947516
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_twin@0.5",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8869447722841942,
+        "lo": 0.8848565704003651,
+        "hi": 0.8888645253617536
+      },
+      "att_code": {
+        "mean": 0.8760323781313296,
+        "lo": 0.875491046757325,
+        "hi": 0.8765547188455067
+      },
+      "att_chat": {
+        "mean": 0.8948660485613237,
+        "lo": 0.8909668981171196,
+        "hi": 0.898620239028892
+      },
+      "below_code": {
+        "mean": 0.925,
+        "lo": 0.9041666666666666,
+        "hi": 0.9416666666666668
+      },
+      "below_chat": {
+        "mean": 0.5395833333333333,
+        "lo": 0.475,
+        "hi": 0.6104166666666666
+      },
+      "cost_per_1k": {
+        "mean": 0.0351823075942666,
+        "lo": 0.03479743182832429,
+        "hi": 0.03558456655366197
+      },
+      "edge_share": {
+        "mean": 0.1155649335773656,
+        "lo": 0.09016171250920012,
+        "hi": 0.13982852181895783
+      },
+      "forced_share": {
+        "mean": 3.096138186839555e-07,
+        "lo": 0.0,
+        "hi": 9.288414560518665e-07
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "energy_kwh": {
+        "mean": 0.7407407576150431,
+        "lo": 0.7090268419471184,
+        "hi": 0.7731651475076015
+      },
+      "updates": {
+        "mean": 365.9,
+        "lo": 317.8,
+        "hi": 408.5
+      },
+      "twin_seconds": {
+        "mean": 245.71515184620367,
+        "lo": 209.228185252268,
+        "hi": 282.4530138068564
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "greedy",
+      "seeds": 10,
+      "goodput": {
+        "mean": 0.8880554819597919,
+        "lo": 0.8868510000943369,
+        "hi": 0.8891548287720628
+      },
+      "att_code": {
+        "mean": 0.871685524387661,
+        "lo": 0.8700994873860525,
+        "hi": 0.8733505392864852
+      },
+      "att_chat": {
+        "mean": 0.899660880523428,
+        "lo": 0.8979668826221261,
+        "hi": 0.9013401143042984
+      },
+      "below_code": {
+        "mean": 0.95625,
+        "lo": 0.9333333333333332,
+        "hi": 0.9791666666666666
+      },
+      "below_chat": {
+        "mean": 0.4291666666666667,
+        "lo": 0.4083333333333333,
+        "hi": 0.45
+      },
+      "cost_per_1k": {
+        "mean": 0.033351272075771606,
+        "lo": 0.03242972829915333,
+        "hi": 0.03430450153905518
+      },
+      "edge_share": {
+        "mean": 0.24743683653900103,
+        "lo": 0.1854233154550688,
+        "hi": 0.3069616164603688
+      },
+      "forced_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "migrated_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "preempted_share": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "stall_p99": {
+        "mean": NaN,
+        "lo": NaN,
+        "hi": NaN
+      },
+      "energy_kwh": {
+        "mean": 1.0733909361813134,
+        "lo": 1.0556735206652923,
+        "hi": 1.0904010172210672
+      },
+      "updates": {
+        "mean": 2.0,
+        "lo": 2.0,
+        "hi": 2.0
+      },
+      "twin_seconds": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      }
+    }
+  ],
+  "tests": [
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin",
+      "versus": "greedy",
+      "metric": "goodput",
+      "median_diff": 0.0035099097471001928,
+      "statistic": 0.0,
+      "p": 0.001953125,
+      "n": 10,
+      "p_holm": 0.01171875
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin",
+      "versus": "greedy",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0028350251770484624,
+      "statistic": 0.0,
+      "p": 0.001953125,
+      "n": 10,
+      "p_holm": 0.01171875
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_random@0.5",
+      "metric": "goodput",
+      "median_diff": 0.0,
+      "statistic": NaN,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_random@0.5",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0,
+      "statistic": NaN,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_lifo@0.5",
+      "metric": "goodput",
+      "median_diff": 0.0,
+      "statistic": NaN,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": false,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_lifo@0.5",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0,
+      "statistic": NaN,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin",
+      "versus": "greedy",
+      "metric": "goodput",
+      "median_diff": -0.0006272988309841687,
+      "statistic": 20.0,
+      "p": 0.4921875,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin",
+      "versus": "greedy",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0017367701098084214,
+      "statistic": 0.0,
+      "p": 0.001953125,
+      "n": 10,
+      "p_holm": 0.01171875
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_random@0.5",
+      "metric": "goodput",
+      "median_diff": 0.0,
+      "statistic": 0.0,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_random@0.5",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0,
+      "statistic": 0.0,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_lifo@0.5",
+      "metric": "goodput",
+      "median_diff": 0.0,
+      "statistic": 0.0,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "slowdown": true,
+      "method": "adwin_rescue_twin@0.5",
+      "versus": "adwin_rescue_lifo@0.5",
+      "metric": "cost_per_1k",
+      "median_diff": 0.0,
+      "statistic": 0.0,
+      "p": 1.0,
+      "n": 10,
+      "p_holm": 1.0
+    }
+  ],
+  "twin_accuracy": [
+    {
+      "method": "adwin",
+      "intervals": 7066,
+      "attainment_mae": [
+        0.023795645496166418,
+        0.02544832109997602
+      ],
+      "cost_relative_error": 0.03531775135242894
+    }
+  ],
+  "detection": [
+    {
+      "load": 1.0,
+      "seed": 0,
+      "delay_s": 78.09601473563816,
+      "any_stream_delay_s": 78.52300604613265
+    },
+    {
+      "load": 1.0,
+      "seed": 1,
+      "delay_s": 92.4423190249654,
+      "any_stream_delay_s": 94.08086713148805
+    },
+    {
+      "load": 1.0,
+      "seed": 2,
+      "delay_s": 109.21371597822872,
+      "any_stream_delay_s": 109.43990012499853
+    },
+    {
+      "load": 1.0,
+      "seed": 3,
+      "delay_s": 115.06402171311493,
+      "any_stream_delay_s": 21.71516669949051
+    },
+    {
+      "load": 1.0,
+      "seed": 4,
+      "delay_s": 13756.673080154142,
+      "any_stream_delay_s": 243.37323181208922
+    },
+    {
+      "load": 1.0,
+      "seed": 5,
+      "delay_s": 11723.645429571538,
+      "any_stream_delay_s": 1173.29950490396
+    },
+    {
+      "load": 1.0,
+      "seed": 6,
+      "delay_s": 121.83565962719149,
+      "any_stream_delay_s": 13.056637098401552
+    },
+    {
+      "load": 1.0,
+      "seed": 7,
+      "delay_s": 77.69339940117789,
+      "any_stream_delay_s": 51.482769440772245
+    },
+    {
+      "load": 1.0,
+      "seed": 8,
+      "delay_s": 55.73845249519218,
+      "any_stream_delay_s": 56.062328325846465
+    },
+    {
+      "load": 1.0,
+      "seed": 9,
+      "delay_s": 58.80041589032044,
+      "any_stream_delay_s": 59.04029757849639
+    }
+  ],
+  "validation": {
+    "setting": {
+      "load": 1.0,
+      "seed": 0,
+      "start": 86400.0,
+      "duration": 3600
+    },
+    "twin_predicted_attainment": [
+      0.11800589137870825,
+      0.30462136623135755
+    ],
+    "requests": 1202,
+    "edge_requests": 622,
+    "cloud_or_preempted_in_simulation": 580,
+    "attainment_real_edge_sim_cloud": [
+      0.1282798833819242,
+      0.29452852153667053
+    ],
+    "attainment_sim_all": [
+      0.12244897959183673,
+      0.30034924330616997
+    ],
+    "ttft": {
+      "n": 622,
+      "real_median": 0.21900013699996634,
+      "sim_median": 0.21212977205141215,
+      "real_p90": 0.7733857521969183,
+      "sim_p90": 0.7501273366651731,
+      "median_abs_error": 0.013765126328507904,
+      "median_rel_error": 0.061460627240241525,
+      "ks_statistic": 0.10128617363344053,
+      "ks_pvalue": 0.0033671654552192387
+    },
+    "tpot": {
+      "n": 602,
+      "real_median": 0.02741669000145824,
+      "sim_median": 0.028438321934887566,
+      "real_p90": 0.028934133526183632,
+      "sim_p90": 0.0284541893779533,
+      "median_abs_error": 0.0011930249156078994,
+      "median_rel_error": 0.04204939620428602,
+      "ks_statistic": 0.7142857142857143,
+      "ks_pvalue": 2.8955573457125147e-148
+    },
+    "attainment_real_edge_only": [
+      0.24175824175824176,
+      0.55
+    ],
+    "attainment_sim_edge_only": [
+      0.23076923076923078,
+      0.5613636363636364
+    ]
+  },
+  "decomposition": [
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seeds": 10,
+      "in_flight": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "detection_delay": {
+        "mean": 31.3,
+        "lo": 20.2,
+        "hi": 40.9
+      },
+      "recovery": {
+        "mean": 558.6,
+        "lo": 253.49750000000003,
+        "hi": 902.2049999999999
+      },
+      "detection_delay_s": {
+        "mean": 1511.2223278445613,
+        "lo": 83.85511391365891,
+        "hi": 3641.2524522433014
+      },
+      "rescue_bound": {
+        "mean": 1.0,
+        "lo": 0.5,
+        "hi": 1.6
+      },
+      "share": {
+        "in_flight": 0.0,
+        "detection_delay": 0.05305984065095779,
+        "recovery": 0.9469401593490423
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seeds": 10,
+      "in_flight": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "detection_delay": {
+        "mean": 31.3,
+        "lo": 20.2,
+        "hi": 40.9
+      },
+      "recovery": {
+        "mean": 558.6,
+        "lo": 253.49750000000003,
+        "hi": 902.2049999999999
+      },
+      "detection_delay_s": {
+        "mean": 1511.2223278445613,
+        "lo": 83.85511391365891,
+        "hi": 3641.2524522433014
+      },
+      "rescue_bound": {
+        "mean": 1.0,
+        "lo": 0.5,
+        "hi": 1.6
+      },
+      "share": {
+        "in_flight": 0.0,
+        "detection_delay": 0.05305984065095779,
+        "recovery": 0.9469401593490423
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seeds": 10,
+      "in_flight": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "detection_delay": {
+        "mean": 31.3,
+        "lo": 20.2,
+        "hi": 40.9
+      },
+      "recovery": {
+        "mean": 558.6,
+        "lo": 253.49750000000003,
+        "hi": 902.2049999999999
+      },
+      "detection_delay_s": {
+        "mean": 1511.2223278445613,
+        "lo": 83.85511391365891,
+        "hi": 3641.2524522433014
+      },
+      "rescue_bound": {
+        "mean": 1.0,
+        "lo": 0.5,
+        "hi": 1.6
+      },
+      "share": {
+        "in_flight": 0.0,
+        "detection_delay": 0.05305984065095779,
+        "recovery": 0.9469401593490423
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seeds": 10,
+      "in_flight": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "detection_delay": {
+        "mean": 31.3,
+        "lo": 20.2,
+        "hi": 40.9
+      },
+      "recovery": {
+        "mean": 558.6,
+        "lo": 253.49750000000003,
+        "hi": 902.2049999999999
+      },
+      "detection_delay_s": {
+        "mean": 1511.2223278445613,
+        "lo": 83.85511391365891,
+        "hi": 3641.2524522433014
+      },
+      "rescue_bound": {
+        "mean": 1.0,
+        "lo": 0.5,
+        "hi": 1.6
+      },
+      "share": {
+        "in_flight": 0.0,
+        "detection_delay": 0.05305984065095779,
+        "recovery": 0.9469401593490423
+      }
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seeds": 10,
+      "in_flight": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "detection_delay": {
+        "mean": 40.1,
+        "lo": 35.4,
+        "hi": 45.4
+      },
+      "recovery": {
+        "mean": 386.4,
+        "lo": 266.2975,
+        "hi": 532.5049999999999
+      },
+      "detection_delay_s": {
+        "mean": 62.94559779761621,
+        "lo": 53.53588313353248,
+        "hi": 73.8021223383461
+      },
+      "rescue_bound": {
+        "mean": 2.1,
+        "lo": 1.5,
+        "hi": 2.6
+      },
+      "share": {
+        "in_flight": 0.0,
+        "detection_delay": 0.09402110199296601,
+        "recovery": 0.9059788980070339
+      }
+    }
+  ],
+  "decomposition_runs": [
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 0,
+      "detection_delay_s": 78.52300604613265,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 170,
+      "recovery": 1113.0,
+      "recovery_requests": 21135,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 1,
+      "detection_delay_s": 94.08086713148805,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 53.0,
+      "detection_delay_requests": 145,
+      "recovery": 254.0,
+      "recovery_requests": 9754,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 2,
+      "detection_delay_s": 109.43990012499853,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 42.0,
+      "detection_delay_requests": 274,
+      "recovery": 485.0,
+      "recovery_requests": 18963,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 3,
+      "detection_delay_s": 115.25070369947935,
+      "in_flight": 0.0,
+      "in_flight_requests": 5,
+      "detection_delay": 31.0,
+      "detection_delay_requests": 134,
+      "recovery": 363.0,
+      "recovery_requests": 8957,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 4,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9745,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 5,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 6,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9414,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 6,
+      "detection_delay_s": 121.84005409840029,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 49.0,
+      "detection_delay_requests": 155,
+      "recovery": 524.0,
+      "recovery_requests": 8451,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 7,
+      "detection_delay_s": 77.98612144077197,
+      "in_flight": 0.0,
+      "in_flight_requests": 1,
+      "detection_delay": 32.0,
+      "detection_delay_requests": 196,
+      "recovery": 22.0,
+      "recovery_requests": 13806,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 8,
+      "detection_delay_s": 56.062328325846465,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 34.0,
+      "detection_delay_requests": 182,
+      "recovery": 1536.0,
+      "recovery_requests": 16457,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_lifo@0.5",
+      "seed": 9,
+      "detection_delay_s": 59.04029757849639,
+      "in_flight": 0.0,
+      "in_flight_requests": 10,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 154,
+      "recovery": 1289.0,
+      "recovery_requests": 19457,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 0,
+      "detection_delay_s": 78.52300604613265,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 170,
+      "recovery": 1113.0,
+      "recovery_requests": 21135,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 1,
+      "detection_delay_s": 94.08086713148805,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 53.0,
+      "detection_delay_requests": 145,
+      "recovery": 254.0,
+      "recovery_requests": 9754,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 2,
+      "detection_delay_s": 109.43990012499853,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 42.0,
+      "detection_delay_requests": 274,
+      "recovery": 485.0,
+      "recovery_requests": 18963,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 3,
+      "detection_delay_s": 115.25070369947935,
+      "in_flight": 0.0,
+      "in_flight_requests": 5,
+      "detection_delay": 31.0,
+      "detection_delay_requests": 134,
+      "recovery": 363.0,
+      "recovery_requests": 8957,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 4,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9745,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 5,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 6,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9414,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 6,
+      "detection_delay_s": 121.84005409840029,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 49.0,
+      "detection_delay_requests": 155,
+      "recovery": 524.0,
+      "recovery_requests": 8451,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 7,
+      "detection_delay_s": 77.98612144077197,
+      "in_flight": 0.0,
+      "in_flight_requests": 1,
+      "detection_delay": 32.0,
+      "detection_delay_requests": 196,
+      "recovery": 22.0,
+      "recovery_requests": 13806,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 8,
+      "detection_delay_s": 56.062328325846465,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 34.0,
+      "detection_delay_requests": 182,
+      "recovery": 1536.0,
+      "recovery_requests": 16457,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_random@0.5",
+      "seed": 9,
+      "detection_delay_s": 59.04029757849639,
+      "in_flight": 0.0,
+      "in_flight_requests": 10,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 154,
+      "recovery": 1289.0,
+      "recovery_requests": 19457,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 0,
+      "detection_delay_s": 78.52300604613265,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 170,
+      "recovery": 1113.0,
+      "recovery_requests": 21135,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 1,
+      "detection_delay_s": 94.08086713148805,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 53.0,
+      "detection_delay_requests": 145,
+      "recovery": 254.0,
+      "recovery_requests": 9754,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 2,
+      "detection_delay_s": 109.43990012499853,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 42.0,
+      "detection_delay_requests": 274,
+      "recovery": 485.0,
+      "recovery_requests": 18963,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 3,
+      "detection_delay_s": 115.25070369947935,
+      "in_flight": 0.0,
+      "in_flight_requests": 5,
+      "detection_delay": 31.0,
+      "detection_delay_requests": 134,
+      "recovery": 363.0,
+      "recovery_requests": 8957,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 4,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9745,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 5,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 6,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9414,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 6,
+      "detection_delay_s": 121.84005409840029,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 49.0,
+      "detection_delay_requests": 155,
+      "recovery": 524.0,
+      "recovery_requests": 8451,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 7,
+      "detection_delay_s": 77.98612144077197,
+      "in_flight": 0.0,
+      "in_flight_requests": 1,
+      "detection_delay": 32.0,
+      "detection_delay_requests": 196,
+      "recovery": 22.0,
+      "recovery_requests": 13806,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 8,
+      "detection_delay_s": 56.062328325846465,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 34.0,
+      "detection_delay_requests": 182,
+      "recovery": 1536.0,
+      "recovery_requests": 16457,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin_rescue_twin@0.5",
+      "seed": 9,
+      "detection_delay_s": 59.04029757849639,
+      "in_flight": 0.0,
+      "in_flight_requests": 10,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 154,
+      "recovery": 1289.0,
+      "recovery_requests": 19457,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 0,
+      "detection_delay_s": 78.52300604613265,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 170,
+      "recovery": 1113.0,
+      "recovery_requests": 21135,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 1,
+      "detection_delay_s": 94.08086713148805,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 53.0,
+      "detection_delay_requests": 145,
+      "recovery": 254.0,
+      "recovery_requests": 9754,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 2,
+      "detection_delay_s": 109.43990012499853,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 42.0,
+      "detection_delay_requests": 274,
+      "recovery": 485.0,
+      "recovery_requests": 18963,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 3,
+      "detection_delay_s": 115.25070369947935,
+      "in_flight": 0.0,
+      "in_flight_requests": 5,
+      "detection_delay": 31.0,
+      "detection_delay_requests": 134,
+      "recovery": 363.0,
+      "recovery_requests": 8957,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 4,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9745,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 5,
+      "detection_delay_s": 7200.0,
+      "in_flight": 0.0,
+      "in_flight_requests": 6,
+      "detection_delay": 0.0,
+      "detection_delay_requests": 9414,
+      "recovery": 0.0,
+      "recovery_requests": 0,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 6,
+      "detection_delay_s": 121.84005409840029,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 49.0,
+      "detection_delay_requests": 155,
+      "recovery": 524.0,
+      "recovery_requests": 8451,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 7,
+      "detection_delay_s": 77.98612144077197,
+      "in_flight": 0.0,
+      "in_flight_requests": 1,
+      "detection_delay": 32.0,
+      "detection_delay_requests": 196,
+      "recovery": 22.0,
+      "recovery_requests": 13806,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 8,
+      "detection_delay_s": 56.062328325846465,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 34.0,
+      "detection_delay_requests": 182,
+      "recovery": 1536.0,
+      "recovery_requests": 16457,
+      "rescue_bound": 1.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "adwin",
+      "seed": 9,
+      "detection_delay_s": 59.04029757849639,
+      "in_flight": 0.0,
+      "in_flight_requests": 10,
+      "detection_delay": 36.0,
+      "detection_delay_requests": 154,
+      "recovery": 1289.0,
+      "recovery_requests": 19457,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 0,
+      "detection_delay_s": 51.571396155515686,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 31.0,
+      "detection_delay_requests": 111,
+      "recovery": 106.0,
+      "recovery_requests": 21194,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 1,
+      "detection_delay_s": 63.56670043172198,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 43.0,
+      "detection_delay_requests": 110,
+      "recovery": 311.0,
+      "recovery_requests": 9789,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 2,
+      "detection_delay_s": 42.783615173684666,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 37.0,
+      "detection_delay_requests": 101,
+      "recovery": 331.0,
+      "recovery_requests": 19136,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 3,
+      "detection_delay_s": 69.37716126097075,
+      "in_flight": 0.0,
+      "in_flight_requests": 5,
+      "detection_delay": 40.0,
+      "detection_delay_requests": 82,
+      "recovery": 333.0,
+      "recovery_requests": 9009,
+      "rescue_bound": 3.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 4,
+      "detection_delay_s": 58.25651284286869,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 38.0,
+      "detection_delay_requests": 95,
+      "recovery": 490.0,
+      "recovery_requests": 9650,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 5,
+      "detection_delay_s": 83.05228626678581,
+      "in_flight": 0.0,
+      "in_flight_requests": 6,
+      "detection_delay": 45.0,
+      "detection_delay_requests": 94,
+      "recovery": 364.0,
+      "recovery_requests": 9320,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 6,
+      "detection_delay_s": 97.91166795429308,
+      "in_flight": 0.0,
+      "in_flight_requests": 3,
+      "detection_delay": 42.0,
+      "detection_delay_requests": 123,
+      "recovery": 383.0,
+      "recovery_requests": 8483,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 7,
+      "detection_delay_s": 48.228145209053764,
+      "in_flight": 0.0,
+      "in_flight_requests": 2,
+      "detection_delay": 28.0,
+      "detection_delay_requests": 116,
+      "recovery": 944.0,
+      "recovery_requests": 13886,
+      "rescue_bound": 0.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 8,
+      "detection_delay_s": 67.28763393571717,
+      "in_flight": 0.0,
+      "in_flight_requests": 4,
+      "detection_delay": 59.0,
+      "detection_delay_requests": 212,
+      "recovery": 159.0,
+      "recovery_requests": 16427,
+      "rescue_bound": 2.0
+    },
+    {
+      "load": 1.0,
+      "slo_scale": 1.0,
+      "method": "greedy",
+      "seed": 9,
+      "detection_delay_s": 47.420858745550504,
+      "in_flight": 0.0,
+      "in_flight_requests": 11,
+      "detection_delay": 38.0,
+      "detection_delay_requests": 117,
+      "recovery": 443.0,
+      "recovery_requests": 19494,
+      "rescue_bound": 2.0
+    }
+  ]
+}

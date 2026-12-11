@@ -84,3 +84,11 @@ def test_profile_reads_power(tmp_path):
     assert prof.power[0] == pytest.approx(21.0)
     assert prof.power[1] == pytest.approx(60.0)
     assert prof.power[64] == pytest.approx(120.0)
+
+
+def test_prefill_fill_scales_missing_long_prompts():
+    from twinoff.profile import _prefill_means
+    frame = pd.DataFrame({"running": [0, 0, 2], "prompt_tokens": [100, 1000, 100], "ttft_s": [0.1, 0.4, 0.2]})
+    running, prompts, means = _prefill_means(frame)
+    assert list(running) == [0, 2]
+    assert means[1, 1] == pytest.approx(0.8)

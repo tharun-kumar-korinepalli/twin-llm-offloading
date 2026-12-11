@@ -1,6 +1,8 @@
 import argparse
 import asyncio
 import json
+import signal
+import threading
 
 import numpy as np
 from scipy.stats import ks_2samp
@@ -10,6 +12,7 @@ from twinoff.config import RESULTS
 from twinoff.experiment import Context, Setting
 from twinoff.simulator import EDGE, Simulator, Workload
 from twinoff.twin import Estimate, aggregate
+from measure_llm import background_process
 
 
 class CappedEdge:
@@ -50,6 +53,8 @@ def main():
     ap.add_argument("--duration", type=float, default=p["validation_duration_s"])
     ap.add_argument("--port", type=int, default=8100)
     ap.add_argument("--server-arg", action="append", default=[])
+    ap.add_argument("--sim-only", action="store_true")
+    ap.add_argument("--slowdown-at", type=float)
     args = ap.parse_args()
     setting = Setting(args.load, p["main_slo_scale"], False)
     system = ctx.system(setting.slo_scale)
@@ -59,12 +64,35 @@ def main():
     w = Workload(full.t[lo:hi], full.p[lo:hi], full.g[lo:hi], full.c[lo:hi])
     draws = ctx.draws(system, w, setting, args.seed)
     top = int(min(system.edge_tpot_cap(1.0), system.edge_max_seqs))
-    rec = Simulator(system, w, draws).run(CappedEdge(top))
+    probe = Simulator(system, w, draws).run(CappedEdge(top))
+    first = float(w.t[np.flatnonzero((probe.place == EDGE) & ~probe.migrated)[0]])
+    change = None if args.slowdown_at is None else first + args.slowdown_at
+    schedule = [] if change is None else [(change, *(float(x) for x in system.kappa_background))]
+    rec = Simulator(system, w, draws, schedule).run(CappedEdge(top))
     edge = np.flatnonzero((rec.place == EDGE) & ~rec.migrated)
+    if args.sim_only:
+        print(json.dumps({"capacity_per_s": ctx.capacity, "levels": top, "requests": len(w), "edge_requests": int(edge.size),
+                          "edge_rate_per_s": edge.size / args.duration,
+                          "sim_ttft_median": float(np.nanmedian(rec.ttft[edge])),
+                          "sim_tpot_median": float(np.nanmedian(rec.tpot[edge]))}, indent=2))
+        return
     meta = ctx.edge.meta
-    with Server(meta["model"], args.port, meta["max_model_len"], meta["max_num_seqs"],
-                RESULTS / "validation" / "server.log", p["vllm_server_args"] + args.server_arg) as srv:
-        timings = asyncio.run(replay(srv, w.t[edge], w.p[edge], w.g[edge], float(w.t[edge[0]])))
+    name = "validation" if change is None else "validation_slowdown"
+    load = None if change is None else background_process()
+    try:
+        with Server(meta["model"], args.port, meta["max_model_len"], top,
+                    RESULTS / name / "server.log", p["vllm_server_args"] + args.server_arg) as srv:
+            timer = None
+            if load is not None:
+                timer = threading.Timer(change - float(w.t[edge[0]]), load.send_signal, (signal.SIGUSR1,))
+                timer.start()
+            timings = asyncio.run(replay(srv, w.t[edge], w.p[edge], w.g[edge], float(w.t[edge[0]])))
+            if timer is not None:
+                timer.cancel()
+    finally:
+        if load is not None:
+            load.terminate()
+            load.wait()
     real_ttft = np.array([x.ttft for x in timings])
     real_tpot = np.array([x.tpot for x in timings])
     sim_ttft, sim_tpot = rec.ttft[edge], rec.tpot[edge]
@@ -80,7 +108,8 @@ def main():
     twin = ctx.twin(system)
     admit_all = np.ones((top, 2 * K))
     twin_att, _ = twin.evaluate(est, admit_all, top)
-    out = {"setting": {"load": args.load, "seed": args.seed, "start": start, "duration": args.duration},
+    out = {"setting": {"load": args.load, "seed": args.seed, "start": start, "duration": args.duration,
+                       "slowdown_at_s": args.slowdown_at},
            "twin_predicted_attainment": [float(x) for x in twin_att],
            "requests": int(hi - lo), "edge_requests": int(edge.size),
            "cloud_or_preempted_in_simulation": int(len(w) - edge.size),
@@ -91,9 +120,21 @@ def main():
                                          for k in range(K)],
            "attainment_sim_edge_only": [float(rec.meet[edge][c == k].mean()) if (c == k).any() else None
                                         for k in range(K)]}
-    (RESULTS / "validation").mkdir(parents=True, exist_ok=True)
-    (RESULTS / "validation" / "validation.json").write_text(json.dumps(out, indent=2))
-    np.savez_compressed(RESULTS / "validation" / "per_request.npz", real_ttft=real_ttft, real_tpot=real_tpot,
+    if change is not None:
+        t_edge = w.t[edge]
+        run = (t_edge < change) & (t_edge + np.nan_to_num(sim_ttft) + np.nan_to_num(sim_tpot) * np.maximum(g - 1, 0) > change)
+        after = t_edge >= change
+        out["in_flight_at_change"] = {"ttft": errors(real_ttft[run], sim_ttft[run]),
+                                      "tpot": errors(real_tpot[run], sim_tpot[run])}
+        out["after_change"] = {"ttft": errors(real_ttft[after], sim_ttft[after]),
+                               "tpot": errors(real_tpot[after], sim_tpot[after]),
+                               "attainment_real": [float(real_meet[after & (c == k)].mean()) if (after & (c == k)).any()
+                                                   else None for k in range(K)],
+                               "attainment_sim": [float(rec.meet[edge][after & (c == k)].mean())
+                                                  if (after & (c == k)).any() else None for k in range(K)]}
+    (RESULTS / name).mkdir(parents=True, exist_ok=True)
+    (RESULTS / name / "validation.json").write_text(json.dumps(out, indent=2))
+    np.savez_compressed(RESULTS / name / "per_request.npz", real_ttft=real_ttft, real_tpot=real_tpot,
                         sim_ttft=sim_ttft, sim_tpot=sim_tpot, c=c, g=g)
     print(json.dumps(out, indent=2))
 

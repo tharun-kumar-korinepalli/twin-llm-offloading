@@ -50,6 +50,13 @@ class Context:
     def __init__(self, params=None, trace_dir=None, profiles_dir=None, trace=None):
         self.params = params or load_params()
         self.trace = trace if trace is not None else Trace.load(trace_dir or DATA / "trace")
+        days = self.params.get("evaluation_days")
+        if days:
+            total = int(self.params["calibration_days"] + days)
+            if total < self.trace.days:
+                cut = self.trace.window(0.0, total * DAY_S)
+                cut.meta["days"] = total
+                self.trace = cut
         prof = Path(profiles_dir or PROFILES)
         self.p_max = int(np.max(self.trace.p))
         self.tokens_max = int(np.max(np.asarray(self.trace.p, dtype=np.int64) + np.asarray(self.trace.g)))
@@ -67,8 +74,11 @@ class Context:
     def system(self, scale):
         if scale not in self._systems:
             classes = service_classes(self.params, scale)
+            hist = np.asarray(self.trace.t) < self.eval_start
+            p, c = np.asarray(self.trace.p, dtype=np.int64)[hist], np.asarray(self.trace.c)[hist]
+            prompts = [p[c == k] for k in range(len(classes))]
             self._systems[scale] = System.build(classes, self.edge, self.cloud, self.params["gpu_price_usd_per_hour"],
-                                                self.params["attainment_target"])
+                                                self.params["attainment_target"], prompts, self.rtt.samples)
         return self._systems[scale]
 
     def twin(self, system):
@@ -129,6 +139,9 @@ def make_controller(ctx, system, method, prior=None):
     raise ValueError(method)
 
 
+SLOWDOWN_TRIGGERS = {"kpre", "kdec", "period", "oracle"}
+
+
 def run_once(ctx, setting, method, seed, prior=None):
     started = time.perf_counter()
     system = ctx.system(setting.slo_scale)
@@ -147,14 +160,17 @@ def run_once(ctx, setting, method, seed, prior=None):
     t_change = ctx.slowdown_time(seed)
     hourly.update(window(rec, workload, t_change - bin_s, t_change + 2 * bin_s))
     summary = controller.summary()
-    alarms = [u["t"] for u in summary.get("updates", []) if u.get("trigger") not in (None, "calibration")
-              and u["t"] >= t_change]
+    alarms = [u["t"] for u in summary.get("updates", []) if u["t"] >= t_change
+              and SLOWDOWN_TRIGGERS & set(str(u.get("trigger")).split(","))]
+    any_alarms = [u["t"] for u in summary.get("updates", []) if u.get("trigger") not in (None, "calibration")
+                  and u["t"] >= t_change]
     result = {"setting": asdict(setting), "method": method, "seed": seed, "metrics": metrics,
               "controller": summary, "schedule": schedule, "thinning": ctx.thinning(setting.load),
               "capacity_per_s": ctx.capacity, "capacity_levels": ctx.capacity_levels,
               "cloud_operating_concurrency": system.cloud_op.tolist(),
               "kappa_background": list(system.kappa_background), "change_time": t_change,
               "first_alarm_after_change": min(alarms) if alarms else None,
+              "first_any_alarm_after_change": min(any_alarms) if any_alarms else None,
               "seconds": time.perf_counter() - started}
     if summary["updates"] and "predicted_attainment" in summary["updates"][0]:
         result["twin_accuracy"] = twin_accuracy(summary["updates"], rec, workload, system, ctx.end)

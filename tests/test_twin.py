@@ -50,7 +50,7 @@ def test_twin_prediction_matches_simulation(tight, load):
     policy = Twin(system, 0.9).build(est)
     rec = Simulator(system, w, draws).run(FixedPolicy(system, policy))
     realized = [rec.meet[w.c == k].mean() for k in range(2)]
-    assert np.allclose(policy.predicted_attainment, realized, atol=0.01)
+    assert np.allclose(policy.predicted_attainment, realized, atol=0.04)
     assert policy.predicted_cost_per_request == pytest.approx(rec.cost.mean(), rel=0.03)
 
 

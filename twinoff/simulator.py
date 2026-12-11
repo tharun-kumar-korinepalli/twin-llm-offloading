@@ -120,7 +120,7 @@ class Simulator:
         decoding = bytearray(n)
         order = []
         changes = list(self.schedule)
-        st = {"k_pre": 1.0, "k_dec": 1.0, "m": 0, "P": 0.0, "A": 0.0, "B": 0.0, "v": 0.0, "w": 0.0, "nd": 0}
+        st = {"k_pre": 1.0, "k_dec": 1.0, "m": 0, "P": 0.0, "A": 0.0, "B": 0.0, "v": 0.0, "w": 0.0, "nd": 0, "busy": -INF}
         ttft_of = [0.0] * n
         tpot_of = [0.0] * n
         ci = 0
@@ -214,18 +214,20 @@ class Simulator:
             tc = cloud_heap[0][0] if cloud_heap else INF
             tk = changes[ci][0] if ci < len(changes) else INF
             scale = tpot_e[m if m > 0 else 1] * st["k_dec"]
-            td = now + (dec_heap[0][0] - st["v"]) * scale if dec_heap else INF
+            free = max(now, st["busy"])
+            td = free + (dec_heap[0][0] - st["v"]) * scale if dec_heap else INF
             tfull = INF
             if st["nd"] > 0:
                 v_full = (kv_cap - st["P"] + st["B"]) / st["A"]
-                tfull = now + max(v_full - st["v"], 0.0) * scale
+                tfull = free + max(v_full - st["v"], 0.0) * scale
             nxt = min(ta, tp, tc, tk, td, tfull)
             if nxt == INF:
                 break
             if nxt > now:
                 dt = nxt - now
-                st["v"] += dt / scale
-                st["w"] += dt / tpot_e[m if m > 0 else 1]
+                active = max(nxt - max(now, st["busy"]), 0.0)
+                st["v"] += active / scale
+                st["w"] += active / tpot_e[m if m > 0 else 1]
                 if power is not None and now >= energy_from:
                     self.energy_j += power[m] * dt
                 now = nxt
@@ -287,7 +289,9 @@ class Simulator:
                     order.append(i)
                     if len(order) > 4 * max_seqs:
                         order = [j for j in order if alive[j]]
-                    heapq.heappush(pre_heap, (now + dur, i))
+                    begin = max(now, st["busy"])
+                    st["busy"] = begin + prefill_e[0][pi] * st["k_pre"] * nu_pre[i]
+                    heapq.heappush(pre_heap, (begin + dur, i))
                 else:
                     rec.place[i] = FORCED if want else CLOUD
                     ttft = rtt[i] + cloud_base[ci_][pi] * nu_cpre[i]

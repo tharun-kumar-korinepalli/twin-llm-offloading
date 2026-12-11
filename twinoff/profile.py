@@ -18,9 +18,20 @@ def _residuals(frame, keys, value):
 
 def _prefill_means(frame):
     table = frame.groupby(["running", "prompt_tokens"])["ttft_s"].mean().unstack("prompt_tokens")
-    if table.isna().any().any():
-        raise ValueError("prefill profile must cover every (running, prompt_tokens) pair")
-    return table.index.to_numpy(dtype=float), table.columns.to_numpy(dtype=float), table.to_numpy(dtype=float)
+    if table.iloc[0].isna().any():
+        raise ValueError("prefill profile must cover every prompt length at the lowest level")
+    means = table.to_numpy(dtype=float).copy()
+    base = means[0].copy()
+    for i in range(1, len(means)):
+        row = means[i]
+        known = np.flatnonzero(np.isfinite(row))
+        if known.size == 0:
+            raise ValueError("prefill profile has a level without any prompt length")
+        if known.size < row.size:
+            j = known[-1]
+            missing = ~np.isfinite(row)
+            row[missing] = base[missing] * row[j] / base[j]
+    return table.index.to_numpy(dtype=float), table.columns.to_numpy(dtype=float), means
 
 
 def prefill_table(frame, p_max, m_max):

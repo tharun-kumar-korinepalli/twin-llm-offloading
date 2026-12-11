@@ -1,0 +1,80 @@
+[
+  {
+    "label": "RTX 3000 Ada",
+    "gpu": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+    "memory_gib": 7.99609375,
+    "kv_tokens": 15051,
+    "levels": 6,
+    "server_args": [
+      "/home/tharun/anaconda3/envs/twinoff-gpu/bin/vllm",
+      "serve",
+      "openbmb/MiniCPM5-2B",
+      "--port",
+      "8100",
+      "--max-model-len",
+      "12692",
+      "--max-num-seqs",
+      "256",
+      "--no-enable-prefix-caching",
+      "--seed",
+      "0",
+      "--kv-cache-memory=650000000",
+      "--gpu-memory-utilization=0.85"
+    ],
+    "capacity_per_s": 1.5173702583215114,
+    "adwin": 0.8869447722841942,
+    "adwin_cost": 0.0351823075942666,
+    "greedy": 0.8880554819597919,
+    "greedy_cost": 0.033351272075771606,
+    "oracle": null,
+    "oracle_cost": null,
+    "rescue_twin": 0.8869447722841942,
+    "rescue_twin_cost": 0.0351823075942666,
+    "best_free": 0.8869457011256502,
+    "best_free_method": "adwin_rescue_random@0.5",
+    "shares": {
+      "in_flight": 0.0,
+      "detection_delay": 0.05305984065095779,
+      "recovery": 0.9469401593490423
+    }
+  },
+  {
+    "label": "PRO 6000 MIG 1g.24gb",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "memory_gib": 24.0,
+    "kv_tokens": 278012,
+    "levels": 129,
+    "server_args": [
+      "/home/ttz-kt-admin/miniforge3/envs/twinoff-gpu/bin/vllm",
+      "serve",
+      "openbmb/MiniCPM5-2B",
+      "--port",
+      "8101",
+      "--max-model-len",
+      "12692",
+      "--max-num-seqs",
+      "256",
+      "--no-enable-prefix-caching",
+      "--seed",
+      "0",
+      "--kv-cache-memory=12000000000",
+      "--gpu-memory-utilization=0.85"
+    ],
+    "capacity_per_s": 4.9869250768296,
+    "adwin": 0.883436444422072,
+    "adwin_cost": 0.033299182415101485,
+    "greedy": 0.8455182071930286,
+    "greedy_cost": 0.027824143481209936,
+    "oracle": 0.8814842005604575,
+    "oracle_cost": 0.033149406033104706,
+    "rescue_twin": 0.883436444422072,
+    "rescue_twin_cost": 0.033299182415101485,
+    "best_free": 0.8834000750622559,
+    "best_free_method": "adwin_rescue_lifo@0.5",
+    "shares": {
+      "in_flight": 0.0,
+      "detection_delay": 0.23076923076923078,
+      "recovery": 0.7692307692307693
+    }
+  }
+]

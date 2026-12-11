@@ -50,9 +50,9 @@ def main():
         extra = params["vllm_server_args"] + args.server_arg
         with Server(model, args.port, max_model_len, max_seqs, out / "server.log", extra) as srv:
             per_request = p_med + decode_tokens
-            max_running = int(min(max_seqs - 1, (srv.kv_tokens - max(prompts) - 1) // per_request))
+            max_running = int(min(max_seqs - 1, (srv.kv_tokens - p_med - 1) // per_request))
             if max_running < 1:
-                raise RuntimeError("KV cache cannot hold one background request next to the longest prompt")
+                raise RuntimeError("KV cache cannot hold one background request next to a median prompt")
             grid = running_grid(max_running)
             meta = {"role": args.role, "model": model, "vllm_version": vllm_version(), "gpu_name": name,
                     "gpu_memory_mib": memory, "kv_cache_tokens": srv.kv_tokens, "max_num_seqs": max_seqs,
@@ -60,7 +60,7 @@ def main():
                     "prompts": prompts, "running": grid, "repetitions": args.reps, "background": args.background,
                     "server_args": srv.args, "mig": mig_uuid() is not None, "started_utc": started}
             (out / "meta.json").write_text(json.dumps(meta, indent=2))
-            pre = asyncio.run(measure_prefill(srv, grid, prompts, args.reps, p_med, decode_tokens, 1))
+            pre = asyncio.run(measure_prefill(srv, grid, prompts, args.reps, p_med, decode_tokens, 1, srv.kv_tokens))
             save(pre, ["running", "prompt_tokens", "rep", "ttft_s"], out / "prefill.csv")
             power = idle_power(5.0, args.reps)
             dec = asyncio.run(measure_decode(srv, grid, args.reps, p_med, decode_tokens, 2, power, PowerSampler))

@@ -4,6 +4,8 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
 
+METHODS = ("highs", "highs-ds", "highs-ipm")
+
 
 @dataclass
 class Problem:
@@ -110,14 +112,20 @@ def solve(pr, tol=1e-9):
         bounds[is_[k]] = (0.0, pr.target if k in active else 0.0)
     first = np.zeros(nvar)
     first[is_] = -pr.lam / max(float(pr.lam.sum()), 1e-300)
-    r1 = linprog(first, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method="highs")
+    for method in METHODS:
+        r1 = linprog(first, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method=method)
+        if r1.status == 0:
+            break
     if r1.status != 0:
         raise RuntimeError(f"stage 1 failed: {r1.message}")
     s_star = r1.x[is_]
     for k in active:
         bounds[is_[k]] = (max(0.0, s_star[k] - tol), pr.target)
     cost = _cost_vector(pr, iy, iu, nvar)
-    r2 = linprog(cost, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method="highs")
+    for method in METHODS:
+        r2 = linprog(cost, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method=method)
+        if r2.status == 0:
+            break
     x = r2.x if r2.status == 0 else r1.x
     y = np.clip(x[iy], 0.0, None)
     u = np.clip(x[iu], 0.0, None) if pr.levels > 0 else np.zeros((0, pr.n_types))

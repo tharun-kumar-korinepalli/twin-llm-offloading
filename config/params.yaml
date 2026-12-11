@@ -40,6 +40,10 @@ calibration_days:
   value: 1
   source: Design choice, first day of the overlap of the two traces is history; remaining days are evaluation
 
+evaluation_days:
+  value: 2
+  source: Design choice, the two weekdays after the history day; each run still holds the change window and over one hundred thousand requests at the main load
+
 gpu_price_usd_per_hour:
   value: 3.03
   source: Thunder Compute, NVIDIA RTX PRO 6000 Blackwell pricing, median on-demand price across 9 providers, reviewed 20 Nov 2026; only scales reported cost, the optimal policy is invariant to it
@@ -81,7 +85,7 @@ rtt:
     interval_s: 1.0
     duration_s: 86400
     timeout_s: 5.0
-  source: AWS Frankfurt region is the AWS region nearest to the edge site in Wuerzburg and AWS offers RTX PRO 6000 instances (g7e, Thunder Compute pricing page); one day of samples covers every time of day of the trace
+  source: AWS Frankfurt region is the AWS region nearest to the edge site in Kitzingen and AWS offers RTX PRO 6000 instances (g7e, Thunder Compute pricing page); one day of samples covers every time of day of the trace
 
 validation_duration_s:
   value: 3600

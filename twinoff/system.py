@@ -23,11 +23,15 @@ class System:
     edge_power: np.ndarray = None
 
     @classmethod
-    def build(cls, classes, edge, cloud, price_per_hour, target):
+    def build(cls, classes, edge, cloud, price_per_hour, target, prompts=None, rtt=None):
         tpot_limits = np.array([c.tpot_slo_s for c in classes])
         cloud_noise = np.sort(cloud.decode_noise)
         op = np.array([max(1, reliable_cap(cloud.tpot, limit, cloud_noise, target)) for limit in tpot_limits],
                       dtype=np.int64)
+        if prompts is not None and rtt is not None:
+            pre_noise = np.sort(cloud.prefill_noise)
+            op = np.array([ttft_cap(cloud.prefill, prompts[k], rtt, pre_noise, c.ttft_slo_s, target, int(op[k]))
+                           for k, c in enumerate(classes)], dtype=np.int64)
         return cls(classes=tuple(classes), edge_prefill=edge.prefill, edge_tpot=edge.tpot, edge_kv=edge.kv_tokens,
                    edge_max_seqs=edge.max_num_seqs, cloud_prefill=cloud.prefill, cloud_tpot=cloud.tpot, cloud_op=op,
                    price_per_s=price_per_hour / 3600.0, edge_prefill_noise=np.sort(edge.prefill_noise),
@@ -78,3 +82,21 @@ def reliable_cap(tpot, limit, sorted_noise, target):
         return 0
     bad = np.flatnonzero(~ok)
     return int(bad[0]) if bad.size else len(ok)
+
+
+def ttft_meet(prefill, prompts, rtt, sorted_noise, limit, level):
+    base = prefill[level][prompts]
+    slack = limit - rtt[:, None]
+    return float(noise_cdf(sorted_noise, slack / base[None, :]).mean())
+
+
+def ttft_cap(prefill, prompts, rtt, sorted_noise, limit, target, top):
+    grid = np.linspace(0.0, 1.0, 201)
+    p = np.unique(np.quantile(np.asarray(prompts), grid, method="nearest").astype(np.int64))
+    r = np.quantile(np.asarray(rtt, dtype=float), grid)
+    levels = np.arange(1, max(top, 1) + 1)
+    meet = np.array([ttft_meet(prefill, p, r, sorted_noise, limit, m) for m in levels])
+    ok = np.flatnonzero(meet >= target)
+    if ok.size:
+        return int(levels[ok[-1]])
+    return int(levels[np.flatnonzero(meet == meet.max())[-1]])
